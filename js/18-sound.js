@@ -91,7 +91,7 @@ function ambWind(){if(AMB.wind||!SND.on)return;try{const s=ac.createBufferSource
 function chirp(){const b=rr(2600,4200),n=2+Math.floor(Math.random()*4),pan=rr(-.8,.8);let t=0;for(let i=0;i<n;i++){const d=rr(.04,.09);sTone(b*rr(.85,1.15),d,{to:b*rr(.7,1.4),v:.022,t,pan,wet:.3});t+=d+rr(.02,.07);}}
 function cricket(){const pan=rr(-.9,.9),f=rr(4200,4800);for(let i=0;i<rr(3,6);i++)sTone(f,.022,{v:.01,t:i*.045,pan,wet:.2});}
 ANIM.snd=dt=>{if(!SND.on){if(ac&&state==='play')sndInit();return;}ambWind();
-  const inside=DG.on||FE.on,live=state!=='title';
+  const inside=inInt(),live=state!=='title';
   /* Wind: draußen leise, auf dem Besen kräftig, im Gewölbe kaum */
   AMB.t-=dt;if(AMB.t<=0&&AMB.wg){AMB.t=.4;const base=!live||!SND.amb?0:inside?.012:riding?.16:.035+.025*Math.sin(time*.13)+.02*Math.sin(time*.37);
     AMB.wg.gain.setTargetAtTime(Math.max(0,base),ac.currentTime,.5);AMB.wf.frequency.setTargetAtTime(riding?1400:inside?220:380+200*Math.sin(time*.21),ac.currentTime,.6);}

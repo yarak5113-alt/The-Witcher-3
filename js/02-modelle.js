@@ -161,8 +161,8 @@ function leaveDungeon(byPortal){if(!DG.on)return;DG.on=false;if(DG.grp)DG.grp.vi
   if(activeBoss&&activeBoss.kind==='lord'){activeBoss=null;$('boss').hidden=true;}
   shots.forEach(s=>world.remove(s.m));shots=[];
   if(byPortal&&GRUFT.ex!==undefined){player.pos.set(GRUFT.ex,H(GRUFT.ex,GRUFT.ez)+.5,GRUFT.ez);player.vy=0;player.check.copy(player.pos);flash('#000',.6);toast('Zurück an der Oberfläche');}save();}
-function extTick(dt){for(const k in ANIM)ANIM[k](dt);if(grass)grass.visible=!(DG.on||FE.on);if(state!=='play')return;dgTick(dt);gruftTick(dt);
-  if(!DG.on&&!FE.on&&player.pos.x>1700&&GRUFT.ex!==undefined){player.pos.set(GRUFT.ex,H(GRUFT.ex,GRUFT.ez)+.5,GRUFT.ez);player.vy=0;player.check.copy(player.pos);}}
+function extTick(dt){for(const k in ANIM)ANIM[k](dt);if(grass)grass.visible=!inInt();if(state!=='play')return;dgTick(dt);gruftTick(dt);
+  if(!inInt()&&player.pos.x>1700&&GRUFT.ex!==undefined){player.pos.set(GRUFT.ex,H(GRUFT.ex,GRUFT.ez)+.5,GRUFT.ez);player.vy=0;player.check.copy(player.pos);}}
 
 function buildChar(g,robe,cls){cls=cls||'magier';if(CHARGLB[cls])return buildCharGLB(g,robe,cls);const mat=(k,c,e)=>M(k,()=>lam(e?{color:c,emissive:e}:{color:c}));
   const skin=mat('skin',0xffc8a0),eye=M('eye',()=>basic(0x120818)),gold=mat('buckle',0xffd040,0x402000),steel=mat('steel',0xc8ccd8),steelD=mat('steelD',0x6a7080),

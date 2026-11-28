@@ -114,9 +114,16 @@ function feVictory(b){const c=b.g.position;F.feK=(F.feK|0)+1;for(let i=0;i<3;i++
     [N3.mond,'Es gibt drei alte Mondorte: die Leuchtschlucht, den Schrein vor dem Sternenschloss und den Steinkreis. Trag mich hin, an jedem trinke ich ein wenig Licht.'],
     [N3.mond,'Ignaras Nachhut wird es merken. Drachendiener riechen Silber. Danach bringst du mich zu Sol. Sie wird schimpfen, weil ich so lange weg war. Sie schimpft immer.']]
     :[[N.nar,'Ignara zerfällt zu Glut. In den Goldbergen knistert es schon wieder. Drachen kommen immer zurück.']],()=>{if(first){F.c3=4;F.ms=[];toast('Hauptquest aktualisiert: Trag den Mond zu den drei Mondorten');}save();});}
-/* ---------- Mond am Himmel nach Akt 3 ---------- */
-function moonTick(){if(!WORLD.moonS&&F.c3>=4){const g=new THREE.Group();P(G.sph,new THREE.MeshBasicMaterial({color:0xe8f0ff,fog:false}),g,0,0,0,14);g.add(glow(0xa8d0ff,70));world.add(g);WORLD.moonS=g;}
-  const m=WORLD.moonS;if(!m)return;m.visible=!DG.on&&!FE.on&&isNightNow();if(m.visible)m.position.set(camera.position.x-160,camera.position.y+120,camera.position.z+300);}
+/* ---------- Mond am Himmel: erst wenn er zu Sol zurückgebracht wurde, und nur nachts ----------
+   Blender-Modell „mond“ (blaue Sichel mit Gesicht), immer zur Kamera gedreht, leuchtet selbst (kein Nebel, kein Licht nötig). */
+function moonTick(){if(!WORLD.moonS&&F.c3>=5){const g=new THREE.Group();const fb=P(G.sph,new THREE.MeshBasicMaterial({color:0x3444c8,fog:false}),g,0,0,0,14);
+    const h=glow(0x3a4aff,150);h.material=h.material.clone();h.material.fog=false;h.material.opacity=.22;h.position.x=-14;g.add(h);const mg=new THREE.Group();mg.scale.setScalar(6.5);g.add(mg);
+    withMdl('mond',m=>{if(WORLD.moonS!==g)return;fb.visible=false;const c=m.clone(true);
+      c.traverse(o=>{if(!o.isMesh)return;const om=o.material,col=om.map?new THREE.Color(0xffffff):om.color.clone().add(om.emissive||new THREE.Color(0));o.material=new THREE.MeshBasicMaterial({map:om.map||null,color:col,fog:false});});
+      c.position.x=-1.5;mg.add(c);});
+    world.add(g);WORLD.moonS=g;}
+  const m=WORLD.moonS;if(!m)return;m.visible=!inInt()&&isNightNow()&&F.c3>=5;
+  if(m.visible){m.position.set(camera.position.x-160,camera.position.y+105,camera.position.z+300);m.lookAt(camera.position);m.rotateZ(Math.sin(time*.25)*.08);}}
 /* ---------- Geschichte ---------- */
 {const _to=talkOrlo;talkOrlo=function(){if(F.c2>=6&&F.c3===0){dialog([[N2.or,'Fennick. Ist dir aufgefallen, dass nachts Sterne leuchten, aber kein Mond?'],[N2.or,'Seit sieben Jahren geht er nicht mehr auf. Ich dachte immer, Varkhul hätte ihn gestohlen. Aber Varkhul frisst Träume, keine Himmelskörper.'],
     [N2.or,'Zorgrimm hatte eine ältere Schwester: Ignara, die Glutkönigin. Drachen horten alles, was glänzt. Und nichts glänzt schöner als der Mond.'],

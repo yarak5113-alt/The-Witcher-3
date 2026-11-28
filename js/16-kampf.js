@@ -81,7 +81,7 @@ addEventListener('keyup',e=>{if((e.code==='KeyF'||e.code==='KeyJ')&&CB.charge>=0
   else if(c==='druide'){if(e.type!=='boss')e.rootT=Math.max(e.rootT||0,.9);if(CB.hits%4===0&&e.hp>-999)vines(e);}};}
 /* ---------- Gegner: Rückstoß, Ranken, Ausweichen, Gruppen-Alarm ---------- */
 {const _ai=enemyAI;enemyAI=function(e,dt){const p=e.g.position;
-  if(e.kb){p.x+=e.kb.x*dt;p.z+=e.kb.z*dt;const f=Math.max(0,1-dt*9);e.kb.x*=f;e.kb.z*=f;if(Math.abs(e.kb.x)+Math.abs(e.kb.z)<.3)e.kb=null;if(p.x<1700||DG.on||FE.on)constrain(p);}
+  if(e.kb){p.x+=e.kb.x*dt;p.z+=e.kb.z*dt;const f=Math.max(0,1-dt*9);e.kb.x*=f;e.kb.z*=f;if(Math.abs(e.kb.x)+Math.abs(e.kb.z)<.3)e.kb=null;if(p.x<1700||inInt())constrain(p);}
   if(e.aggroT>0)e.aggroT-=dt;if(e.dCd>0)e.dCd-=dt;
   if(e.rootT>0){e.rootT-=dt;const x=p.x,z=p.z;_ai(e,dt);p.x=x;p.z=z;
     if(!e.rootFx){e.rootFx=glow(0x5aff8a,2.4);e.rootFx.position.y=.3;e.g.add(e.rootFx);}return;}
@@ -181,7 +181,7 @@ function aiPlan(dt){if(state!=='play')return;const pp=player.pos,near=[];
   const p=e.g.position,pp=player.pos,dx=p.x-pp.x,dz=p.z-pp.z,d=Math.hypot(dx,dz)||1,R0=e.kind==='golem'?10:7.5;
   if(e.st==='wind'){e.st='walk';e.t=0;}if(d<R0){const k=(R0-d)*Math.min(1,dt*4);p.x+=dx/d*k;p.z+=dz/d*k;}
   const s=e.side||(e.side=Math.random()<.5?-1:1);p.x+=-dz/d*s*dt*2.4;p.z+=dx/d*s*dt*2.4;if(Math.random()<dt*.15)e.side=-s;
-  e.g.rotation.y=Math.atan2(-dx,-dz);if(p.x<1700||DG.on||FE.on)constrain(p);};}
+  e.g.rotation.y=Math.atan2(-dx,-dz);if(p.x<1700||inInt())constrain(p);};}
 ANIM.aiPlan=aiPlan;
 /* Ritter blocken Angriffe von vorn. Drei geblockte Treffer brechen die Deckung (kurz betäubt, +50 % Schaden). Finisher durchschlagen sie. */
 function guardBlock(e,mult){if(e.type!=='knight'||e.hp<=0||e.st!=='walk'||e.stun>0||mult>=2||behind(e))return false;if(Math.random()>(e.captain?.45:.3))return false;

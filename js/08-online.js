@@ -129,7 +129,7 @@ function dayNight(dt){voteT-=dt;if(voteT<0){voteT=.25;voteTick();}const ph=((((D
   if(WORLD.cloudMat)WORLD.cloudMat.color.multiplyScalar(1-.5*night-.3*rain);if(rain>.6)cur.storm=Math.max(cur.storm,.6);
   if(!rainPts){const n=2200,pos=new Float32Array(n*3);for(let i=0;i<n;i++){pos[i*3]=R(-45,45);pos[i*3+1]=R(0,35);pos[i*3+2]=R(-45,45);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
     rainPts=new THREE.Points(g,new THREE.PointsMaterial({color:0xb0d0ff,size:.3,transparent:true,opacity:0,depthWrite:false}));rainPts.frustumCulled=false;scene.add(rainPts);}
-  rainPts.visible=rain>.04&&state!=='title'&&!DG.on&&!FE.on;if(rainPts.visible){rainPts.position.set(player.pos.x,player.pos.y-5,player.pos.z);rainPts.material.opacity=.7*rain;const a=rainPts.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.array[i*3+1]-dt*38;if(y<0)y+=35;a.array[i*3+1]=y;}a.needsUpdate=true;}
+  rainPts.visible=rain>.04&&state!=='title'&&!inInt();if(rainPts.visible){rainPts.position.set(player.pos.x,player.pos.y-5,player.pos.z);rainPts.material.opacity=.7*rain;const a=rainPts.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.array[i*3+1]-dt*38;if(y<0)y+=35;a.array[i*3+1]=y;}a.needsUpdate=true;}
   const hh=(6+ph*24)%24,hs=String(Math.floor(hh)).padStart(2,'0')+':'+String(Math.floor((hh%1)*60)).padStart(2,'0');$('clock').textContent=(night>.5?'Nacht ':'Tag ')+hs+(rain>.3?' · Regen':'');}
 
 /* Mehrspieler-Takt */
