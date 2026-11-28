@@ -2,8 +2,8 @@
 /* ===================== KLANG 2.3: echte Geräusche statt Piepser =====================
    Alles wird mit der Web-Audio-API erzeugt (Rauschen, Filter, Hüllkurven, Hall), es gibt keine Audiodateien.
    Die alten beep()-Aufrufe bleiben im Code: beep() erkennt an Tonhöhe, Länge und Wellenform, welches Ereignis gemeint ist, und spielt das passende Geräusch. */
-const SND={dieE:null,on:false,vol:.8,amb:true,mute:0,master:null,rev:null,noise:null,last:{}};
-try{const v=localStorage.getItem('sf-vol');if(v!==null)SND.vol=+v;SND.amb=localStorage.getItem('sf-amb')!=='0';}catch(e){}
+const SND={dieE:null,on:false,vol:.8,amb:true,steps:true,mute:0,master:null,rev:null,noise:null,last:{}};
+try{const v=localStorage.getItem('sf-vol');if(v!==null)SND.vol=+v;SND.amb=localStorage.getItem('sf-amb')!=='0';SND.steps=localStorage.getItem('sf-steps')!=='0';}catch(e){}
 function sndInit(){if(SND.on)return true;if(!ac)return false;try{const c=ac,sr=c.sampleRate;
   const m=c.createGain();m.gain.value=SND.vol;const cp=c.createDynamicsCompressor();cp.threshold.value=-16;cp.ratio.value=4;cp.attack.value=.003;cp.release.value=.2;m.connect(cp).connect(c.destination);
   /* Hall: abklingendes Stereo-Rauschen als Impulsantwort */
@@ -39,8 +39,8 @@ const SFX={
   hurt(){sTone(120,.2,{to:45,v:.4,wet:.05});sNoise(.14,{ft:'lowpass',f:1200,to:200,v:.3,wet:.05});
     sTone(rr(150,175),.16,{type:'sawtooth',to:95,v:.06,a:.02,lp:900,q:3,wet:.05});},
   roll(){sNoise(.28,{ft:'bandpass',f:280,to:900,q:.8,v:.2,a:.06,wet:.05});sNoise(.08,{ft:'lowpass',f:500,v:.14,t:.26,wet:.05});},
-  step(stone){if(stone){sNoise(.05,{ft:'bandpass',f:rr(1400,2000),q:1.5,v:.055,wet:.45});sTone(rr(90,120),.04,{v:.05,wet:.2});}
-    else{sNoise(.07,{ft:'lowpass',f:rr(700,1100),v:.07,wet:.02});sNoise(.04,{ft:'highpass',f:rr(2500,4000),v:.018,t:.01,wet:0});}},
+  /* Schritte: leise und dumpf, damit sie nicht nerven */
+  step(stone){if(stone)sNoise(.05,{ft:'bandpass',f:rr(700,1000),q:1,v:.016,a:.01,wet:.25});else sNoise(.06,{ft:'lowpass',f:rr(380,520),v:.02,a:.012,wet:0});},
   jump(){sNoise(.14,{ft:'bandpass',f:400,to:1100,v:.09,a:.02,wet:0});},
   land(){sTone(90,.1,{to:50,v:.18,wet:0});sNoise(.09,{ft:'lowpass',f:700,v:.16,wet:.03});},
   bolt(){sTone(1500,.16,{to:500,v:.06,wet:.3});sTone(2200,.12,{type:'triangle',to:900,v:.035,wet:.3});sNoise(.12,{ft:'highpass',f:4000,v:.05,wet:.3});},
@@ -98,7 +98,7 @@ ANIM.snd=dt=>{if(!SND.on){if(ac&&state==='play')sndInit();return;}ambWind();
   if(state!=='play')return;
   /* Schritte nach zurückgelegter Strecke */
   const p=player.pos;if(!AMB.last)AMB.last=p.clone();const moved=Math.hypot(p.x-AMB.last.x,p.z-AMB.last.z);AMB.last.copy(p);
-  if(player.onGround&&!riding&&moved<3){AMB.acc+=moved;if(AMB.acc>1.8){AMB.acc=0;sfx('step',inside);}}
+  if(player.onGround&&!riding&&moved<3){AMB.acc+=moved;if(AMB.acc>2.3){AMB.acc=0;if(SND.steps)sfx('step',inside);}}
   if(player.onGround&&!AMB.ground&&!riding)sfx('land');AMB.ground=player.onGround;
   if(!SND.amb)return;
   if(DG.on){AMB.drip-=dt;if(AMB.drip<=0){AMB.drip=rr(1.5,4.5);sTone(rr(1100,1600),.07,{to:rr(400,600),v:.035,wet:.9,pan:rr(-.7,.7)});}}
@@ -110,4 +110,5 @@ ANIM.snd=dt=>{if(!SND.on){if(ac&&state==='play')sndInit();return;}ambWind();
   const out=el('b','',Math.round(SND.vol*100)+' %');rg.oninput=()=>{SND.vol=+rg.value;out.textContent=Math.round(SND.vol*100)+' %';if(SND.master)SND.master.gain.value=SND.vol;try{localStorage.setItem('sf-vol',String(SND.vol));}catch(e){}};
   rg.onchange=()=>sfx('coin');for(const ev of['keydown','keyup'])rg.addEventListener(ev,e=>e.stopPropagation());sr.append(lb,rg,out);L.appendChild(sr);
   const ar=el('label','ctl-row ctl-chk');const cb=el('input');cb.type='checkbox';cb.checked=SND.amb;cb.onchange=()=>{SND.amb=cb.checked;try{localStorage.setItem('sf-amb',cb.checked?'1':'0');}catch(e){}};ar.append(cb,el('span','','Umgebungsgeräusche (Wind, Vögel, Grillen, Tropfen)'));L.appendChild(ar);
+  const sr2=el('label','ctl-row ctl-chk');const cs=el('input');cs.type='checkbox';cs.checked=SND.steps;cs.onchange=()=>{SND.steps=cs.checked;try{localStorage.setItem('sf-steps',cs.checked?'1':'0');}catch(e){}};sr2.append(cs,el('span','','Schritte hören'));L.appendChild(sr2);
   _r(L);};}
