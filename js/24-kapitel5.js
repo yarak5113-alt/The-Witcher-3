@@ -90,7 +90,7 @@ function talkWichtel(id){const pu=N5.pu;
   if(F.c5===5){dialog([[pu,'Er schläft! Hörst du das? Er schnarcht! Das ist das schönste Geräusch seit hundert Jahren.'],[N5.ro,'Und jetzt guckt keiner mehr beim Kartenspielen.'],[N5.fi,'Klabaster, leg das Ass zurück.'],[N5.kl,'Welches Ass?'],
     [pu,'Für dich, Großer: das Schönste, was wir je aus dem Berg geholt haben. Und ein Platz an unserem Tisch, für immer.']],
     ()=>{F.c5=6;addItem({id:RPG.uid++,slot:'amu',r:4,name:'Wichtelglimmer-Amulett',st:{mp:24,krit:18,gold:40,regen:50,hp:4},lvl:10,val:9000});grant(2500,1200,'Kapitel 5 abgeschlossen: Das Auge im Berg');
-      setTimeout(()=>{const E=$('end');E.querySelector('h1').textContent='Der Berg schläft';E.querySelector('p').textContent='Der Wachberg schnarcht so laut, dass im Pilzwald die Hüte wackeln. Die Wichtel graben wieder Glimmer, leise, und spielen abends Karten. Klabaster schummelt. Pumpernickel verliert. Und irgendwo hinter den Hörnern des Bergs träumt ein Auge von Sternen.';state='menu';E.hidden=false;},2500);});return;}
+      setTimeout(()=>titanRise(),2500);});return;}
   dialog(say(pu,F.c5===1?'Der Laubriese wohnt auf der Lichtung im Westen des Pilzwalds. Er sieht aus wie ein Busch, bis er aufsteht.'
     :F.c5===2?'Der Lidstein summt ja! Bring ihn zu Meister Orlo, der kennt sich mit Runen aus. Wir Wichtel nur mit Karten.'
     :F.c5<5?'Das Runentor steht am Fuß des Wachbergs, unter der alten Burg. Orlo wartet dort.':'Setz dich, Großer. Du bist dran mit Geben.'));}
@@ -192,5 +192,5 @@ function c5Obj(){switch(F.c5){case 0:return'Im Südwesten hat ein Berg ein Auge 
 function c5Targets(){const NP=id=>npcs[id]?[npcs[id].g.position.x,npcs[id].g.position.z]:null;switch(F.c5){case 0:return F.c4>=5?[NP('pumpernickel')]:[];case 1:return[[LBP.x,LBP.z]];case 2:return[NP('orlo')];case 3:case 4:return[[RTOR.x,RTOR.z]];case 5:return[NP('pumpernickel')];}return[];}
 {const _qt=questTargets;questTargets=function(){const tq=trackedQ();if(tq&&tq.t==='Das Auge im Berg')return c5Targets().filter(Boolean);const t=_qt();if(!tq)t.push(...c5Targets().filter(Boolean));return t;};}
 ANIM.kapitel5=dt=>{k5Anim(dt);if(state!=='play')return;
-  if(!AK.on&&player.pos.x>4200){akToGate();return;}
+  if(!AK.on&&player.pos.x>4200&&player.pos.x<5000){akToGate();return;}
   k5Marks(dt);akTick(dt);lbTick();orloTick();};
