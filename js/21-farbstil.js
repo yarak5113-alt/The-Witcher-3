@@ -28,9 +28,9 @@ void main(){vec2 px=1./res;vec2 uv=vUv;vec3 c=texture2D(tD,uv).rgb;float l=lum(c
     vec3 s4=texture2D(tD,uv+vec2(px.x,0.)).rgb+texture2D(tD,uv-vec2(px.x,0.)).rgb+texture2D(tD,uv+vec2(0.,px.y)).rgb+texture2D(tD,uv-vec2(0.,px.y)).rgb;
     c=c+(c*4.-s4)*.6;
     float em=lum(texture2D(tD,uv-px*1.5).rgb)-lum(texture2D(tD,uv+px*1.5).rgb);c+=vec3(.8,.72,1.)*em*1.6;
-    c=vib(c,.6);c=sat(c,1.25);float gd=max(0.,c.g-max(c.r,c.b));c.g-=gd*.5;c.b+=gd*.18;c*=vec3(.8,.78,1.1);c=pow(max(c,0.),vec3(1.28))*1.1;
+    c=vib(c,.6);c=sat(c,1.25);float gd=max(0.,c.g-max(c.r,c.b));c.g-=gd*.5;c.b+=gd*.18;c*=vec3(.9,.88,1.08);c=pow(max(c,0.),vec3(1.05))*1.28;
     vec3 b=bloom(uv,px,.6,2.8);c+=sat(b,1.5)*vec3(.85,.75,1.)*.75;
-    vec2 q=uv-.5;c*=1.-smoothstep(.22,.72,dot(q,q)*1.6);
+    vec2 q=uv-.5;c*=1.-.6*smoothstep(.3,.9,dot(q,q)*1.6);
     gl_FragColor=vec4(clamp(c,0.,1.),1.);
   }else{
     vec3 b=bloom(uv,px,.5,3.5);

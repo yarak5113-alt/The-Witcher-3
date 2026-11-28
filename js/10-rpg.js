@@ -28,7 +28,7 @@ const TALENTS=[
   {id:'schild',ic:'🛡️',n:'Schildmeister',max:2,t:3,x:24,req:['eile'],d:r=>`Sternenschild: +${r} Treffer, +${2*r} s`},
   {id:'komet',ic:'⚡',n:'Sternschnuppe',max:2,t:3,x:76,req:['gold'],d:r=>`Blitz feuert ${12*r}% schneller`},
   {id:'kosmos',ic:'🌌',n:'Kosmos',max:1,t:4,x:50,req:['schild','komet'],d:()=>`+6 Mana, alle Zauber laden 20% schneller`}]}];
-const TIER_NEED=[0,0,1,4,7],TIER_Y=[0,13,39,65,89];
+const TIER_NEED=[0,0,1,4,7,10,14],TIER_Y=[0,7,23,39,55,73,91];
 const spCdMul=id=>(id==='feuer'?1-.2*tal('inferno'):1)*(tal('kosmos')?.8:1);
 const SPELLS=[{id:'feuer',n:'Feuerball',k:'R',mp:4,cd:1.2,lv:2,c:'#ff7a3a',d:'Explodiert und trifft alle Gegner im Umkreis.'},{id:'frost',n:'Frostring',k:'C',mp:6,cd:6,lv:4,c:'#7ad0ff',d:'Schaden um dich herum, Gegner werden langsam.'},{id:'schild',n:'Sternenschild',k:'X',mp:5,cd:15,lv:6,c:'#ffe27a',d:'Fängt die nächsten 3 Treffer ab (8 s).'}];
 let RPG={inv:[],eq:{},tal:{},mp:10,bonusHp:0,cds:{},shieldHits:0,shieldT:0,regenT:0,lastLv:1,uid:1};
@@ -37,7 +37,7 @@ const totalDmg=()=>player.dmg+gear('dmg')+tal('brand'),dmgMul=()=>(1+.15*tal('gl
 const maxMp=()=>10+4*tal('mana')+6*tal('kosmos')+gear('mp')+(CL().mp||0),speedMul=()=>(1+.08*tal('eile')+gear('spd')/100+(CL().spd||0))*(invWeight()>carryMax()?.75:1),goldMul=()=>1+.15*tal('gold')+gear('gold')/100+(CL().gold||0),blockCh=()=>Math.min(.3,(gear('def')+6*tal('rinde')+(CL().block||0))/100);
 const spLv=sp=>CL().early&&CL().early[sp.id]?1:sp.lv,spMp=sp=>sp.mp-(CL().cheap&&CL().cheap[sp.id]||0);
 const talPts=()=>Math.max(0,player.lv-1-Object.values(RPG.tal).reduce((a,b)=>a+b,0));
-function recomputeStats(){const want=tal('zaeh')+2*tal('wald')+gear('hp');player.maxHp+=want-RPG.bonusHp;RPG.bonusHp=want;player.hp=Math.min(player.hp,player.maxHp);RPG.mp=Math.min(RPG.mp,maxMp());updHUD();applyWeaponLook();}
+function recomputeStats(){const want=tal('zaeh')+2*tal('wald')+2*tal('eiche')+gear('hp');player.maxHp+=want-RPG.bonusHp;RPG.bonusHp=want;player.hp=Math.min(player.hp,player.maxHp);RPG.mp=Math.min(RPG.mp,maxMp());updHUD();applyWeaponLook();}
 const pick=a=>a[Math.random()*a.length|0];
 function regionTier(x,z){return[1,2,3,4,3,4,4][domReg(x,z)]+(F.zor?1:0);}
 /* Grundchancen: Gewöhnlich 70 %, Selten 22 %, Episch 6,5 %, Legendär 1,5 %. Glück und Boni verschieben nur leicht. */
@@ -131,7 +131,7 @@ function renderTal(){const L=$('talL');L.textContent='';const p=document.createE
     col.appendChild(tr);wrap.appendChild(col);}
   L.appendChild(wrap);
   const info=document.createElement('div');info.className='tinfo';let sel=null,ss=null;for(const s of TALENTS)for(const n of s.nodes)if(n.id===talSel){sel=n;ss=s;}
-  if(!sel){info.textContent='Wähle oben einen Skill aus. Stufe 2 braucht den Skill darüber, Stufe 3 braucht 4 und die Spitze 7 Punkte im selben Zweig.';}
+  if(!sel){info.textContent='Wähle oben einen Skill aus. Eine Ebene tiefer braucht den Skill darüber. Ebene 3 braucht 4 Punkte im selben Zweig, Ebene 4 sieben, Ebene 5 zehn und die neue Spitze 14.';}
   else{const r=tal(sel.id),st=talState(sel,ss);info.style.setProperty('--c',ss.c);const h=document.createElement('b');h.textContent=`${sel.ic} ${sel.n} · Rang ${r}/${sel.max}`;info.appendChild(h);
     const cur=document.createElement('p');cur.textContent=r?`Jetzt: ${sel.d(r)}`:`Rang 1: ${sel.d(1)}`;info.appendChild(cur);
     if(r&&r<sel.max){const nx=document.createElement('p');nx.textContent=`Nächster Rang: ${sel.d(r+1)}`;info.appendChild(nx);}

@@ -25,7 +25,7 @@ function dtProcess(src,key){const sw=src.width||src.naturalWidth||0,sh=src.heigh
       const col=dtHash(x+seed,3);if(col>.82){const st=dtHash(x+seed,9)*h,len=h*(.15+.3*dtHash(x,seed));const dy=((y-st)%h+h)%h;if(dy<len){const k=.72+.2*dy/len;r*=k;gg*=k;b*=k;}}}
     /* düster: Mitteltöne dunkler, Richtung Blau-Violett, Farben kräftiger */
     const l=(r*.3+gg*.59+b*.11);r=l+(r-l)*1.35;gg=l+(gg-l)*1.3;b=l+(b-l)*1.4;
-    r=r*.82;gg=gg*.76;b=b*1.02+10;const kk=Math.pow(Math.max(0,l/255),.18);r*=kk;gg*=kk;b*=kk;
+    r=r*.95+6;gg=gg*.9+4;b=b*1.06+16;
     a[o]=r<0?0:r>255?255:r;a[o+1]=gg<0?0:gg>255?255:gg;a[o+2]=b<0?0:b>255?255:b;}
   g.putImageData(d,0,0);return c;}
 function dtTex(t){let ud=DT.ud.get(t);if(!ud){ud={};DT.ud.set(t,ud);}
@@ -41,5 +41,5 @@ function dtScan(){DT.scan++;const seen=new Set();
 DT.on=FST.mode==='duester';
 ANIM.duester=dt=>{if(!DT.on)return;DT.t-=dt;if(DT.t>0)return;DT.t=2.5;dtScan();};
 /* violetter, bedrohlicher Himmel */
-{const _rt=regionTarget,V={top:new THREE.Color('#0c0420'),mid:new THREE.Color('#3a1670'),bot:new THREE.Color('#8a4ac0'),fog:new THREE.Color('#2a1450'),sc:new THREE.Color('#d0a0ff')};
-  regionTarget=function(){_rt();if(!DT.on||inInt())return;for(const k of['top','mid','bot','fog','sc'])tgt[k].lerp(V[k],k==='sc'?.35:.5);tgt.st=Math.max(tgt.st,.6);};}
+{const _rt=regionTarget,V={top:new THREE.Color('#1a0a40'),mid:new THREE.Color('#5a2aa0'),bot:new THREE.Color('#b080e8'),fog:new THREE.Color('#5a3a90'),sc:new THREE.Color('#e0c0ff')};
+  regionTarget=function(){_rt();if(!DT.on||inInt())return;for(const k of['top','mid','bot','fog','sc'])tgt[k].lerp(V[k],k==='sc'?.3:.38);tgt.st=Math.max(tgt.st,.6);};}

@@ -235,7 +235,7 @@ function chestAt(x,z){const y=H(x,z);if(!isFinite(y))return;const g=new THREE.Gr
   P(G.box,M('chest',()=>lam({color:0x7a4a20})),g,0,.5,0,1.4,1,.9);P(G.box,M('goldk',()=>lam({map:T.gold(1),emissive:0x604000})),g,0,1.05,0,1.45,.12,.95);const e={opened:false};props.push({x,z,r:.8});
   inter.push({obj:g,r:2.5,label:'Truhe öffnen',fn:()=>{e.opened=true;P(G.box,M('chest',()=>0),g,0,1.3,-.4,1.4,.1,.9).rotation.x=-1.2;const gold=10+(Math.random()*25|0);if(Math.random()<.35){player.pots++;feed('+1 Heiltrank','#ff7ab0');}
     if(Math.random()<.25)dropItem(makeItem(regionTier(x,z)),x,z);grant(5,gold);beep(900,.2,'triangle');},once:()=>e.opened});}
-const STARS=[[-1000,-1230],[1250,-1200],[1220,1190],[-1240,1200]];
+/* der vierte Splitter liegt vor dem Wachberg (Kapitel 5), nicht mehr in dessen Felsen */const STARS=[[-1000,-1230],[1250,-1200],[1220,1190],[-1130,1240]];
 function buildExtras(){
   const MP=[[-700,-50],[-950,-200],[-875,-375],[-650,-250],[-1050,-100],[800,200],[1000,150],[850,-100],[-760,-330],[980,260]];
   MP.forEach(([x,z],i)=>{if(F.muGot.includes(i))return;const g=new THREE.Group();g.position.set(x,H(x,z),z);world.add(g);P(G.cyl,M('stem',()=>lam({color:0xc8b898})),g,0,.3,0,.12,.6,.12);

@@ -71,12 +71,14 @@ function bpart(key,geo,mat,gm,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0,col){_gb.position.se
   const b=BATCH[key]||(BATCH[key]={geo,mat,a:[],c:[]});b.a.push(new THREE.Matrix4().multiplyMatrices(gm,_gb.matrix));b.c.push(col===undefined?0xffffff:col);}
 function flushBatches(){for(const k in BATCH){const b=BATCH[k];inst(b.geo,b.mat,b.a,b.c);}BATCH={};
   if(LAMPG.length){const L=LAMPG;points(L.length,i=>L[i],0xffb040,3.6);}LAMPG=[];}
-function road(pts,w,mat,list=ROADS){const pos=[],idx=[];let n=0;for(let i=0;i<pts.length-1;i++)list.push([pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1],w/2]);
+function road(pts,w,mat,list=ROADS){const pos=[],idx=[];let n=0;const K=Math.max(3,Math.ceil(w/2.5)+1);for(let i=0;i<pts.length-1;i++)list.push([pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1],w/2]);
   for(let i=0;i<pts.length-1;i++){const[a,b]=[pts[i],pts[i+1]];const len=Math.hypot(b[0]-a[0],b[1]-a[1]),steps=Math.ceil(len/2.5);const nx=-(b[1]-a[1])/len,nz=(b[0]-a[0])/len;
-    for(let s=0;s<=steps;s++){if(i>0&&s===0)continue;const t=s/steps,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t;for(const side of[-1,1]){const px=x+nx*w/2*side,pz=z+nz*w/2*side;let y=H(px,pz);pos.push(px,(isFinite(y)?y:0)+.07,pz);}
-      if(n>0)idx.push(2*n-2,2*n-1,2*n,2*n-1,2*n+1,2*n);n++;}}
+    for(let s=0;s<=steps;s++){if(i>0&&s===0)continue;const t=s/steps,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t;
+      /* mehrere Punkte quer über den Weg, Höhe wie sichtbarer Boden und Laufphysik (Hm): sonst schwebt der Weg an Ufern oder der Boden ragt durch; auf der Brücke unter dem Holzdeck */
+      for(let j=0;j<K;j++){const side=-1+2*j/(K-1),px=x+nx*w/2*side,pz=z+nz*w/2*side;const y=Hm(px,pz);const onDeck=BRIDGES.some(bb=>Math.abs(px-bb[0])<5.9&&Math.abs(pz-riverZ(bb[0]))<28.5);const sl=Math.abs(Hm(px+1.3,pz)-Hm(px-1.3,pz))+Math.abs(Hm(px,pz+1.3)-Hm(px,pz-1.3));pos.push(px,onDeck?.42:(isFinite(y)?y:0)+.12+(isFinite(sl)?Math.min(.7,sl*.35):0),pz);}
+      if(n>0)for(let j=0;j<K-1;j++){const p0=(n-1)*K+j,p1=p0+1,q0=n*K+j,q1=q0+1;idx.push(p0,p1,q0,p1,q1,q0);}n++;}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
-  const uv=[];for(let i=0;i<n;i++)uv.push(0,i*1.1,w/2.4,i*1.1);g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+  const uv=[];for(let i=0;i<n;i++)for(let j=0;j<K;j++)uv.push(j/(K-1)*w/2.4,i*1.1);g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
   const m=new THREE.Mesh(g,mat||M('roadM',()=>lam({map:T.cobble(1,1),side:THREE.DoubleSide})));world.add(m);return m;}
 function sign(x,z,rot,txt){const g=new THREE.Group();g.position.set(x,H(x,z),z);g.rotation.y=rot;world.add(g);P(G.cyl,M('staff',()=>lam({color:0x5a3a20})),g,0,1.4,0,.12,2.8,.12);
   P(G.box,M('sg'+txt,()=>lam({map:signTex(txt)})),g,0,2.5,0,3.2,.8,.12);}
