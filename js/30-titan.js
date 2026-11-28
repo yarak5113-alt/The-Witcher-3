@@ -10,11 +10,10 @@
    Phase 1: Faustschläge, Felsregen. Phase 2 (Gewitter): dazu Augenstrahl, Sternschnuppen, Wolkenwächter. Phase 3 (Blutrot): alles schneller, Doppelschläge.
    Modell aus Blender: titan (Empties armL/armR = Schultern, foreL/foreR = Ellbogen, headN, core, eyeN mit eiris/elidU/elidD). Zwei-Knochen-IK für die Arme. */
 {const _ff=freshFlags;freshFlags=function(){return Object.assign(_ff(),{c6:0,tiK:0});};F=freshFlags();}
-const N6={ti:'Grauwacht, der Bergtitan'},TI_LV=26;
+const N6={ti:'Grauwacht, der Bergtitan'},TI_LV=42;
 const TI={on:false,X:5200,Z:-62,R:26,built:false,list:[],ow:null,owK:1,fly:null,pad:null,boss:null,f:null,dead:0,ph:1,intro:0,bolts:[],mets:[],beam:null,lt:3};
 const TS=4.2,TY=8-24*TS-24,TZ=TI.Z-TI.R-2-7.6*TS-15;
 const TOW=(()=>{const[x,z]=k5W(WB,0,-172);return{x,z,ry:Math.atan2(-x,-z)};})();
-CHAP.push('Der Titan hinter dem Berg');
 {const _ii=inInt;inInt=function(){return _ii()||TI.on;};}
 {const _c=constrain;constrain=function(p){if(p.x>5000){const dx=p.x-TI.X,dz=p.z-TI.Z,d=Math.hypot(dx,dz),r=TI.R-.6;if(d>r){p.x=TI.X+dx/d*r;p.z=TI.Z+dz/d*r;}return;}_c(p);};}
 {const _rt=regionTarget;regionTarget=function(){if(TI.on){const ph=TI.dead?1:TI.ph;
@@ -118,7 +117,7 @@ function tiSlam(s,x,z,rest){const f=TI.f[s];if(f.st!=='idle')return false;const 
   f.wp=new THREE.Vector3(x,0,z);TI.tg.updateMatrixWorld();f.loc=TI.tg.worldToLocal(new THREE.Vector3(x,2.8*TS,z));f.st='raise';f.t=0;f.rest=rest;
   k5Mark(x,z,9.5,1.15*(TI.ph===3?.75:1)+.3,{dmg:tiDmg(.42),col:TI.ph===3?0xff5a3a:0x9ad8ff});return true;}
 function tiE(){const g=new THREE.Group();g.position.set(TI.X,8,TZ+7.6*TS);world.add(g);const pd=Math.max(1,totalDmg()*dmgMul());
-  const e=addEnemy(g,{kind:'titan',name:N6.ti,hp:Math.max(40000,Math.round(pd*320)),r:4,hitY:0,dmg:4,xp:20000,gold:5000,ai:titanAI,elite:1,lootTier:9,noRespawn:1,aggro:1,aggroT:1e9,shield:true,noAim:0,t:0,cd:3,st:'intro',sm:0,keep:1});
+  const e=addEnemy(g,{kind:'titan',name:N6.ti,hp:Math.max(40000,Math.round(pd*320)),r:4,hitY:0,dmg:4,xp:Math.round(xpNeed(player.lv)*1.5),gold:5000,ai:titanAI,elite:1,lootTier:9,noRespawn:1,aggro:1,aggroT:1e9,shield:true,noAim:0,t:0,cd:3,st:'intro',sm:0,keep:1});
   return e;}
 /* Weltposition des Auges */
 const _tep=new THREE.Vector3();
@@ -210,14 +209,14 @@ function tiVictory(b){TI.dead=.001;F.tiK=(F.tiK|0)+1;const first=F.c6===1;flash(
   TI.exitI={x:TI.X,z:TI.Z,r:3.5,label:'Zurück auf die Erde',fn:()=>{inter=inter.filter(i=>i!==TI.exitI);flash('#ffffff',1);leaveSky(true);if(first)tiEpilog();}};inter.push(TI.exitI);
   setTimeout(()=>dialog(first?[[N6.ti,'Mein Auge … es wird … so schwer …'],[N6.ti,'Hundert Jahre … habe ich geschaut. Vielleicht … ist es gut … wenn ich jetzt … schlafe.'],
     [N.nar,'Das grüne Auge schließt sich. Der Titan kippt nach hinten, langsam, so langsam, als hätte die Welt Zeit für ihn, und versinkt im Wolkenmeer. Aus seiner Brust steigt ein Stern auf und fliegt davon, hinauf zu den anderen.'],
-    [N2.or,'Das war der letzte. Der allerletzte Stern, der noch gefehlt hat. Fennick … du hast den Himmel vollständig gemacht.'],[N.fen,'Kann ich jetzt runter? Mir ist ein bisschen schlecht.'],
+    [N2.or,'Ein Stern. Tausend Jahre hat er ihn in der Brust getragen. Sieh nur, wie er fliegt …'],[N2.or,'… und sieh dir den Himmel an, Fennick. Da oben fehlen welche. Viele. Geh zu Vega in die Sternenakademie, wenn wir unten sind.'],[N.fen,'Kann ich jetzt runter? Mir ist ein bisschen schlecht.'],
     [N2.or,'In der Mitte der Insel. Ich fange dich auf. Wahrscheinlich.']]:[[N.nar,'Der Titan sinkt wieder in die Wolken. Er schnarcht schon, bevor er ganz unten ist.']],()=>save()),1600);}
 function tiEpilog(){F.c6=2;grant(6000,3000,'Kapitel 6 abgeschlossen: Der Titan hinter dem Berg');updHUD();
-  setTimeout(()=>{const E=$('end');E.querySelector('h1').textContent='Der Himmel ist vollständig';E.querySelector('p').textContent='Grauwacht schläft unter den Wolken, das grüne Auge fest geschlossen, und diesmal passt niemand auf ihn auf, weil niemand muss. Über dem Wachberg leuchtet ein neuer Stern, ein bisschen größer als die anderen. Die Wichtel nennen ihn „Fennicks Ass“. Klabaster behauptet, er hätte ihn zuerst gesehen.';state='menu';E.hidden=false;},2500);}
+  setTimeout(()=>{if(typeof questBanner==='function')questBanner('Neue Hauptquest','Der Sternenfresser');dialog([[N.nar,'Grauwacht schläft unter den Wolken, das grüne Auge fest geschlossen. Über dem Wachberg leuchtet für eine Nacht ein neuer Stern.'],[N.nar,'In der nächsten Nacht ist er verschwunden. Und mit ihm drei andere.']],()=>{toast('Neue Hauptquest: Der Sternenfresser');save();});},2500);}
 function tiDeadTick(dt){if(!TI.dead||!TI.tg)return;TI.dead+=dt;const k=Math.min(1,TI.dead/10);TI.tg.position.y=TY-160*k*k;TI.tg.rotation.x=-.45*k;TI.tg.rotation.z=.15*k;tiLids(TI.N,Math.min(1,TI.dead/2));
   if(TI.coreGl)TI.coreGl.scale.setScalar(14+TI.dead*6);if(TI.dead<10&&Math.random()<dt*10)burst(new THREE.Vector3(TI.X+R(-50,50),R(-20,40),TZ+R(-15,15)),Math.random()<.5?0xffffff:0xbff0ff);
   if(TI.dead<10&&Math.random()<dt*1.5){CB.shake=Math.max(CB.shake,.5);sfx('rumble');}}
-function skyTick(dt){tiFly(dt);if(!TI.on){if(player.pos.x>5000&&!TI.fly)akToGate();return;}if(player.pos.x<5000&&!TI.fly){leaveSky(false);return;}
+function skyTick(dt){tiFly(dt);if(!TI.on){if(player.pos.x>5000&&player.pos.x<6000&&!TI.fly)akToGate();return;}if(player.pos.x<5000&&!TI.fly){leaveSky(false);return;}
   if(TI.f&&!TI.dead){tiFist('L',dt);tiFist('R',dt);
     if(TI.dbl&&TI.f.L.st==='rest'&&TI.f.R.st==='rest'){TI.dbl=0;if(TI.boss&&TI.ph>=2)tiPad();}}
   tiBeamTick(dt);tiStorm(dt);tiPadTick(dt);tiDeadTick(dt);if(TI.og)TI.og.position.y=Math.sin(time*1.3)*.4;

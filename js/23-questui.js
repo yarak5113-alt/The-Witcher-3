@@ -3,7 +3,7 @@
    Tracker oben rechts: das aktuelle Kapitel der Hauptgeschichte mit Fortschrittsbalken, darunter die verfolgte bzw. nächste Nebenquest,
    und ein Kompasspfeil mit Entfernung zum nächsten Ziel. Questbuch: Kapitel-Zeitleiste, Nebenquests als Karten, Erledigtes eingeklappt.
    Neue und aktualisierte Quests erscheinen als Banner statt als kleine Einblendung. */
-const CHAP=['Die Träume der Sonne','Die lange Nacht','Die Glutkönigin','Der Sternenfresser','Das Auge im Berg'];
+const CHAP=['Die Träume der Sonne','Die lange Nacht','Die Glutkönigin','Der Pakt von Aschwend','Das Auge im Berg','Der Titan hinter dem Berg','Der Sternenfresser'];
 const qMain=q=>/^Hauptquest/.test(q.tag);
 const qChap=q=>{const m=/Kapitel (\d+)/.exec(q.tag);return m?+m[1]:1;};
 const qProg=d=>{const m=/(\d+)\s*\/\s*(\d+)/.exec(d||'');return m&&+m[2]>0?Math.min(1,+m[1]/+m[2]):null;};

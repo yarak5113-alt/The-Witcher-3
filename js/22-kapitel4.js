@@ -7,7 +7,7 @@
 {const _ff=freshFlags;freshFlags=function(){return Object.assign(_ff(),{c4:0,lr:[],skK:0});};F=freshFlags();}
 const N4={ve:'Astronomin Vega',fb:'Eremit Frostbart',ni:'Nimmersatt, der Sternenfresser',mo:'Mott, der Sternzähler'};
 const SK={on:false,x:3400,built:false,list:[],gates:[],stage:0,marks:[],eT:0,amb:2},SKB={x0:3353,x1:3447,z0:-244,z1:-2};
-const STAIR={x:-1080,z:-1150},SK_LV=22;
+const STAIR={x:-1080,z:-1150},SK_LV=46;
 const RISSE=[{n:'Rissbewahrer Grumm',ort:'im Pilzwald',x:-1000,z:-300,k:'golem',say:'Hier riecht es nach Pilzen und nach Angst. Ich mag beides.'},
   {n:'Rissbewahrerin Sela',ort:'bei Krötenhafen',x:1100,z:-400,k:'knight',say:'Der Meister hat Hunger. Und wenn der Meister Hunger hat, essen wir mit.'},
   {n:'Rissbewahrer Hohl',ort:'in den Südwiesen',x:-700,z:500,k:'skel',say:'Hinter mir ist nichts. Gar nichts. Willst du mal reinschauen?'}];
@@ -228,7 +228,7 @@ function skVictory(b){const c=b.g.position;F.skK=(F.skK|0)+1;for(let i=0;i<3;i++
 function skFree(dt){if(!SK.free)return;for(let i=SK.free.length-1;i>=0;i--){const f=SK.free[i];f.t+=dt;f.s.position.addScaledVector(f.v,dt);f.v.y+=dt*6;if(f.t>4){world.remove(f.s);SK.free.splice(i,1);}}}
 /* ---------- Geschichte ---------- */
 {const _tv=talkVega;talkVega=function(){const n=N4.ve;
-  if(F.c3>=5&&F.c4===0){dialog([[n,'Fennick! Gut, dass du kommst. Ich zähle jede Nacht die Sterne. Vorgestern waren es viertausendachthundertzwölf.'],
+  if(sfOpen()&&F.c4===0){dialog([...(F.c6>=2?[[n,'Fennick! Hast du ihn gesehen, den Stern aus der Brust des Titanen? Eine einzige Nacht hat er geleuchtet. Dann war er weg. Einfach weg.']]:[]),[n,'Fennick! Gut, dass du kommst. Ich zähle jede Nacht die Sterne. Vorgestern waren es viertausendachthundertzwölf.'],
     [n,'Gestern viertausendsiebenhundertneunzig. Heute fehlen schon wieder elf. Und es sind immer die hellsten.'],[N.fen,'Vielleicht verstecken sie sich nur hinter einer Wolke?'],
     [n,'Elf Sterne hinter einer Wolke? Nein. Da frisst jemand. Der Mond hat es auch gemerkt. Er ist ganz nervös und geht neuerdings zwei Minuten zu früh auf.'],
     [n,'Eremit Frostbart wohnt oben in den Frostzacken, näher am Himmel als jeder andere. Wenn einer gesehen hat, was da oben passiert, dann er.']],
@@ -236,7 +236,7 @@ function skFree(dt){if(!SK.free)return;for(let i=SK.free.length-1;i>=0;i--){cons
   if(F.c4===4){dialog([[n,'Viertausendachthundertzwölf. Viertausendachthundertdreizehn … Fennick, es sind sogar mehr als vorher!'],
     [n,'Ein paar ganz kleine neue sind dazugekommen. Ich glaube, Nimmersatt hat Sternenkinder ausgespuckt.'],[N.fen,'Krieg ich einen benannt?'],
     [n,'Den hellsten neuen. Ab heute heißt er Fennicks Funke. Und das hier ist für dich: geschmiedet aus Sternenstaub, den ich vom Dach der Akademie gekehrt habe.']],
-    ()=>{F.c4=5;addItem({id:RPG.uid++,slot:'stab',r:4,name:'Stab der heimgekehrten Sterne',st:{dmg:16,krit:20,mp:20,spd:10},lvl:10,val:9000});grant(2000,1000,'Kapitel 4 abgeschlossen: Der Sternenfresser');
+    ()=>{F.c4=5;addItem({id:RPG.uid++,slot:'stab',r:4,name:'Stab der heimgekehrten Sterne',st:{dmg:16,krit:20,mp:20,spd:10},lvl:10,val:9000});grant(2000,1000,'Kapitel 7 abgeschlossen: Der Sternenfresser');
       setTimeout(()=>{const E=$('end');E.querySelector('h1').textContent='Der Himmel ist wieder voll';E.querySelector('p').textContent='Vega zählt jede Nacht, und jede Nacht stimmt die Zahl. Der Mond gibt mit Fennicks Funke an, als wäre es sein eigener. Und hoch über den Frostzacken steht die Himmelstreppe noch immer. Irgendwo dahinter knurrt ein Magen. Komm zurück, wann immer du willst.';state='menu';E.hidden=false;},2500);});return;}
   if(F.c4>=1&&F.c4<4&&!(F.st===0||(F.st===1&&F.stN>=4))){dialog(say(n,['Heute Nacht fehlen wieder sieben. Bitte beeil dich.','Frostbart hat ein Fernrohr aus Eiszapfen. Frag nicht, wie das funktioniert.','Wenn du ihn findest, den Fresser: Sterne sind nicht zum Essen da. Sag ihm das.'][F.c4-1]));return;}
   _tv();};}
@@ -244,9 +244,9 @@ function c4Obj(){switch(F.c4){case 0:return'Sprich mit Astronomin Vega in der St
   case 2:{const n=(F.lr||[]).length;return`Schließ die drei Leerrisse (${n}/3): ${RISSE.filter((r,i)=>!F.lr.includes(i)).map(r=>r.ort).join(', ')}.`;}
   case 3:return player.lv<SK_LV?`Werde stark genug für die Himmelstreppe (Stufe ${player.lv}/${SK_LV}).`:'Steig die Himmelstreppe in den Frostzacken hinauf und besiege Nimmersatt.';
   case 4:return'Erzähl Astronomin Vega in der Sternenakademie, dass die Sterne zurück sind.';}return'Der Himmel ist wieder voll.';}
-{const _ql=questList;questList=function(){const q=_ql();if(F.c3>=5)q.splice(1,0,{t:'Der Sternenfresser',tag:'Hauptquest · Kapitel 4',done:F.c4>=5,d:c4Obj()});return q;};}
-{const _mf=markFor;markFor=function(id){if(id==='vega'&&F.c3>=5&&F.c4===0)return'!';if(id==='frostbart'&&F.c4===1)return'!';if(id==='vega'&&F.c4===4)return'?';return _mf(id);};}
-function c4Targets(){const NP=id=>npcs[id]?[npcs[id].g.position.x,npcs[id].g.position.z]:null;switch(F.c4){case 0:return F.c3>=5?[NP('vega')]:[];case 1:return[NP('frostbart')];
+{const _ql=questList;questList=function(){const q=_ql();if(sfOpen())q.splice(1,0,{t:'Der Sternenfresser',tag:'Hauptquest · Kapitel 7',done:F.c4>=5,d:c4Obj()});return q;};}
+{const _mf=markFor;markFor=function(id){if(id==='vega'&&sfOpen()&&F.c4===0)return'!';if(id==='frostbart'&&F.c4===1)return'!';if(id==='vega'&&F.c4===4)return'?';return _mf(id);};}
+function c4Targets(){const NP=id=>npcs[id]?[npcs[id].g.position.x,npcs[id].g.position.z]:null;switch(F.c4){case 0:return sfOpen()?[NP('vega')]:[];case 1:return[NP('frostbart')];
   case 2:return RISSE.filter((r,i)=>!F.lr.includes(i)).map(r=>[r.x,r.z]);case 3:return[[STAIR.x,STAIR.z]];case 4:return[NP('vega')];}return[];}
 {const _qt=questTargets;questTargets=function(){const tq=trackedQ();if(tq&&tq.t==='Der Sternenfresser')return c4Targets().filter(Boolean);const t=_qt();if(!tq)t.push(...c4Targets().filter(Boolean));return t;};}
 ANIM.kapitel4=dt=>{lrAnim(dt);skFree(dt);if(state!=='play')return;

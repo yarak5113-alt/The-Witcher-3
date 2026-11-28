@@ -7,7 +7,7 @@
    Modelle aus Blender: wachberg, runentor, schenke, wichtel_a/b/c, laubriese, augenkammer, auge. Materialien „glow_…“ leuchten vollhell. */
 {const _ff=freshFlags;freshFlags=function(){return Object.assign(_ff(),{c5:0,lbK:0,auK:0});};F=freshFlags();}
 const N5={pu:'Wichtelwirt Pumpernickel',kl:'Wichtel Klabaster',fi:'Wichtel Fitzli',ro:'Wichtel Rumpelbart',lb:'Der Laubriese',au:'Das Wachende Auge'};
-const WB={x:-1300,z:1300,ry:Math.atan2(1,-1)},RTOR={x:-1181,z:1181,ry:Math.atan2(1,-1)},SCH={x:-900,z:1050,ry:Math.atan2(900,-1050)},LBP={x:-1050,z:-150},AK_LV=24;
+const WB={x:-1300,z:1300,ry:Math.atan2(1,-1)},RTOR={x:-1181,z:1181,ry:Math.atan2(1,-1)},SCH={x:-900,z:1050,ry:Math.atan2(900,-1050)},LBP={x:-1050,z:-150},AK_LV=38;
 const AK={on:false,x:4600,built:false,list:[],stage:0},AKB={x0:4568,x1:4632,z0:-82,z1:-16};
 const K5={m:null,gate:null,lb:null,marks:[],orloHome:null,lk:0,_v:new THREE.Vector3()};
 function inInt(){return DG.on||FE.on||SK.on||AK.on;}
@@ -70,7 +70,7 @@ function buildK5(){K5.m=K5.gate=null;K5.gnomes=[];
 {const _cb=cityBlocked;cityBlocked=function(x,z){if(K5.ng){if(Math.hypot(x-SCH.x,z-SCH.z)<11||Math.hypot(x-RTOR.x,z-RTOR.z)<8)return true;}return _cb(x,z);};}
 MAP_POI.push(['Der Wachberg',WB.x,WB.z,'danger'],['Runentor',RTOR.x,RTOR.z,'poi'],['Wichtelschenke „Zum Gezinkten Ass“',SCH.x,SCH.z,'poi']);
 /* Auge des Bergs: offen seit Kapitel 4 und bis es eingeschläfert ist; die Iris folgt dem Spieler */
-function k5Anim(dt){const M_=K5.m;if(M_&&M_.lidU){const open=F.c4>=5&&F.c5<5;K5.lk+=((open?0:1)-K5.lk)*Math.min(1,dt*1.5);
+function k5Anim(dt){const M_=K5.m;if(M_&&M_.lidU){const open=bergOpen()&&F.c5<5;K5.lk+=((open?0:1)-K5.lk)*Math.min(1,dt*1.5);
     const blink=open&&(time%9)<.18?1:0,k=Math.max(K5.lk,blink);M_.lidU.rotation.x=2.82*k;M_.lidD.rotation.x=-2.82*k;
     if(open&&M_.iris&&!inInt()){K5._v.copy(player.pos);K5._v.y+=1.5;M_.iris.lookAt(K5._v);}}
   const on=F.c5>=4;if(K5.gate){K5.gate.visible=on;if(on)K5.gate.rotation.z-=dt*1.2;}if(K5.ggl)K5.ggl.visible=on;}
@@ -79,10 +79,10 @@ function talkWichtel(id){const pu=N5.pu;
   if(id!=='pumpernickel'){const n={klabaster:N5.kl,fitzli:N5.fi,rumpelbart:N5.ro}[id];
     dialog(say(n,F.c5>=6?['Spielst du mit? Wir spielen um Bucheckern. Klabaster schummelt.','Seit der Berg schläft, gewinne ich wieder. Zufall.','Prost, Großer!'][Math.random()*3|0]
       :['Psst. Ich hab drei Asse. Sag nichts.','Der Berg guckt. Guck nicht zurück, das mag er nicht.','Pumpernickel verliert absichtlich. Wir wissen das alle.'][Math.random()*3|0]));return;}
-  if(F.c4<5){dialog(say(pu,'Psst, Großer, wir spielen. Komm später wieder, wenn der Himmel aufgeräumt ist.'));return;}
+  if(!bergOpen()){dialog(say(pu,'Psst, Großer, wir spielen. Komm später wieder, wenn in Aschwend wieder Feuer brennt.'));return;}
   if(F.c5===0){dialog([[pu,'Na sieh mal an, ein Großer! Setz dich, aber nicht auf Fitzli. Der quengelt.'],
     [pu,'Wir sind Bergwichtel. Hundert Jahre haben wir im Wachberg Glimmer gegraben. Der Berg hat geschlafen, und wir haben leise gegraben.'],
-    [N5.fi,'Dann kamen die Sterne zurück, alle auf einmal, so hell. Und der Berg hat das Auge aufgemacht.'],
+    [N5.fi,'Dann hat die Glocke von Aschwend aufgehört zu läuten. Jede Nacht hat sie den Berg in den Schlaf geläutet. Und jetzt hat er das Auge aufgemacht.'],
     [N5.ro,'Jetzt guckt er. Den ganzen Tag. Die ganze Nacht. Man kann nicht mal mehr in Ruhe schummeln.'],
     [pu,'Wir spielen aus, wer zurückgeht und ihn wieder zum Schlafen bringt. Ich verliere schon seit drei Tagen absichtlich. Klappt nicht.'],
     [pu,'Aber du! Zum Einschlafen braucht der Berg seinen Lidstein. Den hat der Laubriese im Pilzwald verschluckt. Also den Stein. Nicht den Berg.'],
@@ -104,7 +104,7 @@ function openGate(){if(player.lv<AK_LV){dialog(say(N2.or,`Das Tor würde dich gl
   dialog([[N2.or,'Halt dich fest.'],[N.nar,'Orlo hebt den Stab. Eine Rune nach der anderen leuchtet auf, und in der Mitte des Rings dreht sich ein Wirbel aus Sternenstaub.'],
     [N2.or,'Wenn das Auge die Lider schließt, prallt jeder Hieb ab. Wenn es offen ist, hau zu. Und dann leg ihm den Lidstein auf.']],
     ()=>{F.c5=4;flash('#9ad8ff',.7);sfx('wake');toast('Hauptquest aktualisiert: Betritt den Wachberg');save();});}
-function useGate(){if(F.c5<3){dialog(say(N.fen,F.c4>=5?'Ein Ring aus Runensteinen. Die Zeichen sind kalt. Ohne jemanden, der Runen lesen kann, rührt sich hier nichts.':'Ein alter Ring aus Runensteinen. Moos überall. Wer hat den hier hingestellt?'));return;}
+function useGate(){if(F.c5<3){dialog(say(N.fen,bergOpen()?'Ein Ring aus Runensteinen. Die Zeichen sind kalt. Ohne jemanden, der Runen lesen kann, rührt sich hier nichts.':'Ein alter Ring aus Runensteinen. Moos überall. Wer hat den hier hingestellt?'));return;}
   if(F.c5===3){openGate();return;}enterAK();}
 /* Orlo steht während des Kapitels am Runentor */
 function orloTick(){const o=npcs.orlo;if(!o)return;const at=F.c5>=3&&F.c5<=5;
@@ -187,9 +187,9 @@ function akVictory(b){F.auK=(F.auK|0)+1;const c=new THREE.Vector3(AK.x,1,-70);fo
 function c5Obj(){switch(F.c5){case 0:return'Im Südwesten hat ein Berg ein Auge geöffnet. Frag die Wichtel in der Schenke „Zum Gezinkten Ass“.';case 1:return'Besiege den Laubriesen auf der Lichtung im Westen des Pilzwalds und hol den Lidstein.';
   case 2:return'Bring den Lidstein zu Meister Orlo.';case 3:return player.lv<AK_LV?`Werde stark genug für den Wachberg (Stufe ${player.lv}/${AK_LV}).`:'Triff Orlo am Runentor am Fuß des Wachbergs.';
   case 4:return'Geh durch das Runentor in den Wachberg und bring das Wachende Auge zum Schlafen.';case 5:return'Erzähl Wichtelwirt Pumpernickel, dass der Berg schläft.';}return'Der Berg schläft.';}
-{const _ql=questList;questList=function(){const q=_ql();if(F.c4>=5)q.splice(1,0,{t:'Das Auge im Berg',tag:'Hauptquest · Kapitel 5',done:F.c5>=6,d:c5Obj()});return q;};}
-{const _mf=markFor;markFor=function(id){if(id==='pumpernickel'&&F.c4>=5&&F.c5===0)return'!';if(id==='pumpernickel'&&F.c5===5)return'?';if(id==='orlo'&&F.c5===2)return'!';return _mf(id);};}
-function c5Targets(){const NP=id=>npcs[id]?[npcs[id].g.position.x,npcs[id].g.position.z]:null;switch(F.c5){case 0:return F.c4>=5?[NP('pumpernickel')]:[];case 1:return[[LBP.x,LBP.z]];case 2:return[NP('orlo')];case 3:case 4:return[[RTOR.x,RTOR.z]];case 5:return[NP('pumpernickel')];}return[];}
+{const _ql=questList;questList=function(){const q=_ql();if(bergOpen())q.splice(1,0,{t:'Das Auge im Berg',tag:'Hauptquest · Kapitel 5',done:F.c5>=6,d:c5Obj()});return q;};}
+{const _mf=markFor;markFor=function(id){if(id==='pumpernickel'&&bergOpen()&&F.c5===0)return'!';if(id==='pumpernickel'&&F.c5===5)return'?';if(id==='orlo'&&F.c5===2)return'!';return _mf(id);};}
+function c5Targets(){const NP=id=>npcs[id]?[npcs[id].g.position.x,npcs[id].g.position.z]:null;switch(F.c5){case 0:return bergOpen()?[NP('pumpernickel')]:[];case 1:return[[LBP.x,LBP.z]];case 2:return[NP('orlo')];case 3:case 4:return[[RTOR.x,RTOR.z]];case 5:return[NP('pumpernickel')];}return[];}
 {const _qt=questTargets;questTargets=function(){const tq=trackedQ();if(tq&&tq.t==='Das Auge im Berg')return c5Targets().filter(Boolean);const t=_qt();if(!tq)t.push(...c5Targets().filter(Boolean));return t;};}
 ANIM.kapitel5=dt=>{k5Anim(dt);if(state!=='play')return;
   if(!AK.on&&player.pos.x>4200&&player.pos.x<5000){akToGate();return;}
