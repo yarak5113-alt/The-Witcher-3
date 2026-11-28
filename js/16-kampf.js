@@ -21,7 +21,6 @@ function perfectDodge(){CB.perfect=1;CB.konter=3;CB.slow=.3;CB.slowT=.45;CB.st=M
 /* Shift kurz antippen = Rolle, Shift halten = Sprint */
 let shiftT=-1;addEventListener('keydown',e=>{if((e.code==='ShiftLeft'||e.code==='ShiftRight')&&!e.repeat)shiftT=performance.now();});
 addEventListener('keyup',e=>{if((e.code==='ShiftLeft'||e.code==='ShiftRight')&&shiftT>=0){if(performance.now()-shiftT<220&&state==='play')dodge();shiftT=-1;}});
-cv.addEventListener('pointerdown',e=>{if(e.button===2&&state==='play'){dodge();e.preventDefault();}});
 addEventListener('pointerup',e=>{if(e.button===2){drag=null;e.stopImmediatePropagation();}},true);
 if(touchMode){const t=$('bJump'),b=document.createElement('div');b.className=t.className;b.id='bDodge';b.textContent='Rolle';t.parentNode.insertBefore(b,t.nextSibling);
   b.addEventListener('pointerdown',e=>{e.stopPropagation();dodge();});}

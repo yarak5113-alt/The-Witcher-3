@@ -2,7 +2,7 @@
 <title>Der Fluch der Sonnenfratze</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Metamorphous&family=Alegreya+Sans:wght@400;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=2.2">
+<link rel="stylesheet" href="css/style.css?v=2.2.1">
 
 <canvas id="c" tabindex="-1"></canvas><div id="crt"></div>
 <div class="hudL"><div class="hearts" id="hearts"></div><div class="stats"><span id="lv"></span><span class="g" id="gold"></span><span class="p" id="pots"></span></div><div class="xpbar"><div id="xpf"></div></div><div class="mpbar"><div id="mpf"></div></div><div id="mpTxt"></div><div id="region"></div><div id="clock"></div><div id="wpTxt" hidden></div><button id="online" type="button"><i></i><span id="onlineN">Verbinde …</span></button><div class="pills"><button id="mapBtn" class="pill" type="button">Karte <kbd>M</kbd></button><button id="invBtn" class="pill" type="button">Inventar <kbd>I</kbd></button><button id="talBtn" class="pill" type="button">Skills <kbd>K</kbd> <b class="updNew" id="talBadge" hidden>0</b></button><button id="setBtn" class="pill" type="button" aria-label="Einstellungen">⚙ <kbd>P</kbd></button></div><button id="updBtn" class="pill" type="button">Updates <b class="updNew" hidden>Neu</b></button></div>
@@ -36,7 +36,7 @@
 <div class="screen" id="title">
   <h1>Der Fluch der<br>Sonnenfratze</h1>
   <p>Eine riesige offene Welt zwischen Fiebertraum und Finsternis. Über der großen Stadt Butterbühl sitzt die Sonne mit Gesicht und goldenen Beinen auf einem Dach und schläft. Drachenkönig Zorgrimm hat ihre Träume über das ganze Land verstreut. Du bist Fennick Sternenhut, Zauberlehrling.</p>
-  <div class="keys"><kbd>WASD</kbd> laufen · <kbd>Maus ziehen</kbd> Kamera · <kbd>Leertaste</kbd> springen · <kbd>Klick</kbd>/<kbd>F</kbd> angreifen · <kbd>Shift</kbd> antippen / Rechtsklick ausweichen<br><kbd>E</kbd> sprechen · <kbd>H</kbd> Heiltrank · <kbd>L</kbd> Questbuch · Spielstand speichert automatisch<br><b style="color:var(--gold)">Online:</b> Alle, die diesen Link offen haben, treffen sich in derselben Welt. <kbd>Enter</kbd> Chat · <kbd>1</kbd>–<kbd>6</kbd> Gesten (<kbd>5</kbd> Caramell-Tanz, <kbd>6</kbd> UwU) · <kbd>G</kbd> Freunde heilen<br><kbd>R</kbd> Feuerball · <kbd>C</kbd> Frostring · <kbd>X</kbd> Sternenschild · <kbd>I</kbd> Inventar · <kbd>K</kbd> Skilltree · <kbd>M</kbd> Weltkarte · <kbd>B</kbd> Reisebesen · <kbd>O</kbd> Klasse wechseln · <kbd>V</kbd> Kameraansicht · <kbd>P</kbd> Einstellungen · Mausrad Zoom<br>Zusammen kämpfen: Eure Zauber treffen auch die Gegner der anderen, Bosstreffer zählen für alle.</div>
+  <div class="keys"><kbd>WASD</kbd> laufen · <kbd>Maus ziehen</kbd> Kamera · <kbd>Leertaste</kbd> springen · <kbd>Klick</kbd>/<kbd>F</kbd> angreifen · <kbd>Shift</kbd> antippen ausweichen<br><kbd>E</kbd> sprechen · <kbd>H</kbd> Heiltrank · <kbd>L</kbd> Questbuch · Spielstand speichert automatisch<br><b style="color:var(--gold)">Online:</b> Alle, die diesen Link offen haben, treffen sich in derselben Welt. <kbd>Enter</kbd> Chat · <kbd>1</kbd>–<kbd>6</kbd> Gesten (<kbd>5</kbd> Caramell-Tanz, <kbd>6</kbd> UwU) · <kbd>G</kbd> Freunde heilen<br><kbd>R</kbd> Feuerball · <kbd>C</kbd> Frostring · <kbd>X</kbd> Sternenschild · <kbd>I</kbd> Inventar · <kbd>K</kbd> Skilltree · <kbd>M</kbd> Weltkarte · <kbd>B</kbd> Reisebesen · <kbd>O</kbd> Klasse wechseln · <kbd>V</kbd> Kameraansicht · <kbd>P</kbd> Einstellungen · Mausrad Zoom<br>Zusammen kämpfen: Eure Zauber treffen auch die Gegner der anderen, Bosstreffer zählen für alle.</div>
   <div class="row" style="justify-content:center"><button class="big alt" id="contBtn" hidden>Weiterspielen</button><button class="big" id="startBtn">Neues Spiel</button></div>
   <div id="accBar" hidden style="margin:2px 0 10px;font-size:15px;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap"><span id="accTxt">Nicht angemeldet · Spielstand nur auf diesem Gerät</span><button class="pill" id="accBtn" type="button">Anmelden / Konto erstellen</button><button class="pill" id="accOut" type="button" hidden>Abmelden</button></div>
   <button class="pill" id="updTitle" type="button"><span id="verTag">Version</span> · Was ist neu? <b class="updNew" hidden>Neu</b></button>
@@ -46,23 +46,23 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="js/01-kern.js?v=2.2"></script>
-<script src="js/02-modelle.js?v=2.2"></script>
-<script src="js/03-figuren.js?v=2.2"></script>
-<script src="js/04-welt.js?v=2.2"></script>
-<script src="js/05-quests.js?v=2.2"></script>
-<script src="js/06-engine.js?v=2.2"></script>
-<script src="js/07-landschaft.js?v=2.2"></script>
-<script src="js/08-online.js?v=2.2"></script>
-<script src="js/09-updates.js?v=2.2"></script>
-<script src="js/10-rpg.js?v=2.2"></script>
-<script src="js/11-karte.js?v=2.2"></script>
-<script src="js/12-stadt.js?v=2.2"></script>
-<script src="js/13-hoefe.js?v=2.2"></script>
-<script src="js/14-inventar.js?v=2.2"></script>
-<script src="js/15-kapitel2.js?v=2.2"></script>
-<script src="js/16-kampf.js?v=2.2"></script>
-<script src="js/17-kapitel3.js?v=2.2"></script>
-<script src="js/99-start.js?v=2.2"></script>
+<script src="js/01-kern.js?v=2.2.1"></script>
+<script src="js/02-modelle.js?v=2.2.1"></script>
+<script src="js/03-figuren.js?v=2.2.1"></script>
+<script src="js/04-welt.js?v=2.2.1"></script>
+<script src="js/05-quests.js?v=2.2.1"></script>
+<script src="js/06-engine.js?v=2.2.1"></script>
+<script src="js/07-landschaft.js?v=2.2.1"></script>
+<script src="js/08-online.js?v=2.2.1"></script>
+<script src="js/09-updates.js?v=2.2.1"></script>
+<script src="js/10-rpg.js?v=2.2.1"></script>
+<script src="js/11-karte.js?v=2.2.1"></script>
+<script src="js/12-stadt.js?v=2.2.1"></script>
+<script src="js/13-hoefe.js?v=2.2.1"></script>
+<script src="js/14-inventar.js?v=2.2.1"></script>
+<script src="js/15-kapitel2.js?v=2.2.1"></script>
+<script src="js/16-kampf.js?v=2.2.1"></script>
+<script src="js/17-kapitel3.js?v=2.2.1"></script>
+<script src="js/99-start.js?v=2.2.1"></script>
 
 </body></html>

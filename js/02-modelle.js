@@ -17,7 +17,7 @@ function mdlClone(n){return MDL[n]?MDL[n].clone(true):null;}
 
 /* Sichtbare Waffe in der Hand: Schmiedewaffen und der Weltenspalter ersetzen die Klassenwaffe */
 const WPN_MDL={schwert:'w_schwert',axt:'w_axt',hammer:'w_hammer',weltenspalter:'w_weltenspalter'};
-function applyWeaponLook(){const B=hero.userData.body;if(!B||!B.grip)return;const it=RPG.eq.stab,k=it&&WPN_MDL[it.kind]||null;
+function applyWeaponLook(){if(typeof RPG==='undefined')return;const B=hero.userData.body;if(!B||!B.grip)return;const it=RPG.eq.stab,k=it&&WPN_MDL[it.kind]||null;
   if(B.wpnK===k)return;B.wpnK=k;if(B.wpn){B.grip.remove(B.wpn);B.wpn=null;}
   for(const c of B.grip.children)if(c!==HEROL.orb)c.visible=!k;
   if(k)withMdl(k,()=>{if(hero.userData.body!==B||B.wpnK!==k)return;const m=mdlClone(k);if(k==='w_weltenspalter')m.scale.setScalar(.9);B.wpn=m;B.grip.add(m);});}
