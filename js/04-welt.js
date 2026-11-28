@@ -31,6 +31,8 @@ let bridge=[];const ROADS=[],CROADS=[];
 const riverZ=x=>S*(75+18*Math.sin(x/S*.018)+8*Math.sin(x/S*.05));
 const LAKES=[[-1000,750,110],[1050,-550,95],[-430,-470,55],[620,640,70],[260,-660,45],[1150,300,60]];
 const BRIDGES=[[0,8]];const onBridge=x=>BRIDGES.some(b=>Math.abs(x-b[0])<b[1]);
+/* Brücke: Die Bodenhöhe sind die Planken, nicht das im 10-m-Raster gemittelte Flussbett darunter (sonst sinkt man durch die Brücke) */
+{const _Hm=Hm;Hm=function(x,z){const h=_Hm(x,z);if(isFinite(h))for(const b of BRIDGES)if(Math.abs(x-b[0])<5.7&&Math.abs(z-riverZ(b[0]))<28)return Math.max(h,.6);return h;};}
 function isWater(x,z){if(Math.abs(z-riverZ(x))<16&&Math.hypot(x,z)>290&&!onBridge(x))return true;for(const[a,b,r]of LAKES)if(Math.hypot(x-a,z-b)<r*.8)return true;return false;}
 function H(X,Z){
   if(X>1700)return 0;/* Schattengruft: flacher Kerkerboden außerhalb der Karte */

@@ -84,6 +84,18 @@ addEventListener('keydown',blockKey,{capture:true});addEventListener('keyup',blo
 const unfocus=()=>{const a=document.activeElement;if(a&&a!==document.body&&a.blur)a.blur();};
 for(const ev of['contextmenu','selectstart','dragstart','gesturestart','gesturechange'])addEventListener(ev,e=>{if(!(e.target&&e.target.tagName==='INPUT'))e.preventDefault();},{passive:false});
 addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+/* Browserfunktionen sperren: Kontextmenü (auch in der Capture-Phase, damit kein anderer Handler es durchlässt), Mausrad-Klick (Autoscroll),
+   Zurück/Vor-Tasten der Maus, Strg+Mausrad (Zoom), Schnellsuche und Browser-Tasten. In Eingabefeldern bleibt alles normal. */
+const isField=t=>t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable);
+for(const tg of[window,document])tg.addEventListener('contextmenu',e=>{if(!isField(e.target)){e.preventDefault();}},{capture:true,passive:false});
+for(const ev of['mousedown','mouseup','auxclick','pointerdown','pointerup'])addEventListener(ev,e=>{if(e.button>=1&&!isField(e.target))e.preventDefault();},{capture:true,passive:false});
+addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault();},{capture:true,passive:false});
+addEventListener('keydown',e=>{if(isField(e.target))return;const c=e.code;
+  if(['F1','F3','F6','F7','F10','BrowserBack','BrowserForward','BrowserSearch','BrowserHome','ContextMenu','Slash','Quote'].includes(c))e.preventDefault();
+  if((e.ctrlKey||e.metaKey)&&['KeyU','KeyG','KeyE','KeyK','KeyO','KeyI','KeyB','KeyM'].includes(c))e.preventDefault();
+  if(e.altKey&&['ArrowLeft','ArrowRight','Home'].includes(c))e.preventDefault();},{capture:true});
+addEventListener('keyup',e=>{if((e.key==='Alt'||e.key==='F10')&&!isField(e.target))e.preventDefault();},{capture:true});
+{const st=document.createElement('style');st.textContent='body,canvas{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}img{-webkit-user-drag:none}input,textarea{-webkit-user-select:text;user-select:text}';document.head.appendChild(st);}
 /* Kamera-Kollision: Strahl vom Kopf zur Wunschposition abtasten, an Gebäuden, Mauern und Hügeln verkürzen */
 let camCol=10.5,camHit=false,camDtPrev=0,camSnap=false;
 const CAMN=['Normal','Weit','Schulter','Ego-Sicht','Von oben'];let camMode=(()=>{try{return Math.max(0,Math.min(4,+localStorage.getItem('sf-cam')|0));}catch(e){return 0;}})();
