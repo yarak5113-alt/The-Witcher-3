@@ -27,7 +27,7 @@ function mapScale(){return mc.width/3000*mapView.z;}
 const w2m=(x,z)=>{const s=mapScale();return[(x-mapView.cx)*s+mc.width/2,(z-mapView.cz)*s+mc.height/2];};
 const m2w=(px,py)=>{const s=mapScale();return[(px-mc.width/2)/s+mapView.cx,(py-mc.height/2)/s+mapView.cz];};
 function mapHits(){const h=[];SHRINES.forEach((s,i)=>h.push({x:s[1],z:s[2],r:9,t:'shrine',i,n:s[0]+(F.shr&&F.shr.includes(i)?' · Klicken zum Hinreisen':' · noch nicht entdeckt')}));
-  MAP_POI.forEach(p=>{if(isExplored(p[1],p[2]))h.push({x:p[1],z:p[2],r:8,t:'poi',n:p[0]});});
+  MAP_POI.forEach(p=>{if(p[3]==='camp'&&mapView.z<1.5)return;h.push({x:p[1],z:p[2],r:8,t:'poi',n:p[0]+(isExplored(p[1],p[2])?'':' · noch nicht erkundet')});});
   markers.forEach(m=>{if(m.ch)h.push({x:m.g.position.x,z:m.g.position.z,r:7,t:'npc',n:(npcs[m.id]&&npcs[m.id].name||'')+(m.ch==='?'?' · Auftrag abgeben':' · neuer Auftrag')});});
   remotes.forEach(r=>h.push({x:r.tp.x,z:r.tp.z,r:7,t:'friend',rm:r,n:`${(CLS[r.cl]||CLS.magier).ic} ${r.name} · ${(CLS[r.cl]||CLS.magier).n} · Stufe ${r.lv} · ${Math.round(Math.hypot(r.tp.x-player.pos.x,r.tp.z-player.pos.z))} m · Klicken zum Hinreisen`}));return h;}
 function isExplored(x,z){const i=Math.floor((x+1500)/EXC),j=Math.floor((z+1500)/EXC);if(i<0||j<0||i>=EXN||j>=EXN)return false;return exArr()[j*EXN+i]==='1';}
@@ -41,8 +41,10 @@ function drawBigMap(){const W=mc.width,Hh=mc.height,s=mapScale(),dpr=W/mc.client
   REG.forEach(r=>{if(!isExplored(r.x,r.z)||(r.n==='Butterbühl'&&mapView.z>=3))return;const[a,b]=w2m(r.x,r.z-(r.n==='Butterbühl'?60:0));mx.font=`${fs(15)} Metamorphous, Georgia`;mx.lineWidth=4*dpr;mx.strokeStyle='rgba(0,0,0,.8)';mx.strokeText(r.n,a,b);mx.fillStyle='#ffc83d';mx.fillText(r.n,a,b);});
   const icon=(x,z,col,shape,size=6)=>{const[a,b]=w2m(x,z),k=size*dpr;mx.fillStyle=col;mx.strokeStyle='#000';mx.lineWidth=1.5*dpr;mx.beginPath();
     if(shape==='d'){mx.moveTo(a,b-k);mx.lineTo(a+k,b);mx.lineTo(a,b+k);mx.lineTo(a-k,b);mx.closePath();}else if(shape==='s'){for(let i=0;i<10;i++){const r=i%2?k*.5:k,an=i/10*TAU-PI/2;mx.lineTo(a+Math.cos(an)*r,b+Math.sin(an)*r);}mx.closePath();}else mx.arc(a,b,k*.7,0,7);mx.fill();mx.stroke();return[a,b];};
-  MAP_POI.forEach(p=>{if(!isExplored(p[1],p[2])||(p[3]==='city'&&mapView.z<2.5))return;const[a,b]=icon(p[1],p[2],p[3]==='danger'?'#e8402a':p[3]==='water'?'#5ab0ff':p[3]==='town'||p[3]==='city'?'#ffc83d':'#e8dcff','d',5);
-    if(mapView.z>=3||p[3]==='town'){mx.font=`${fs(11)} 'Alegreya Sans', sans-serif`;mx.lineWidth=3*dpr;mx.strokeStyle='#000';mx.strokeText(p[0],a,b+12*dpr);mx.fillStyle='#fff';mx.fillText(p[0],a,b+12*dpr);}});
+  /* alle Orte sind eingezeichnet; unerkundete blass. Namen: Städte und Gefahren immer, sonst ab Zoom 2 */
+  MAP_POI.forEach(p=>{if((p[3]==='city'&&mapView.z<2.5)||(p[3]==='camp'&&mapView.z<1.5))return;const ex=isExplored(p[1],p[2]);mx.globalAlpha=ex?1:.6;
+    const[a,b]=icon(p[1],p[2],p[3]==='danger'?'#e8402a':p[3]==='water'?'#5ab0ff':p[3]==='town'||p[3]==='city'?'#ffc83d':p[3]==='camp'?'#ff9a4a':'#e8dcff',p[3]==='camp'?'c':'d',p[3]==='camp'?4:p[3]==='town'||p[3]==='danger'?6:5);
+    if(mapView.z>=2||p[3]==='town'||p[3]==='danger'){mx.font=`${fs(p[3]==='town'||p[3]==='danger'?12:11)} 'Alegreya Sans', sans-serif`;mx.lineWidth=3*dpr;mx.strokeStyle='#000';mx.strokeText(p[0],a,b+13*dpr);mx.fillStyle=p[3]==='danger'?'#ffb0a0':'#fff';mx.fillText(p[0],a,b+13*dpr);}mx.globalAlpha=1;});
   SHRINES.forEach((s,i)=>icon(s[1],s[2],F.shr&&F.shr.includes(i)?'#ff9a2a':'#6a6070','s',7));
   for(const[x,z]of questTargets()){const[a,b]=w2m(x,z);mx.strokeStyle='#ffd23a';mx.lineWidth=2*dpr;mx.beginPath();mx.arc(a,b,(7+Math.sin(time*4)*2)*dpr,0,7);mx.stroke();mx.fillStyle='#ffd23a';mx.beginPath();mx.arc(a,b,3*dpr,0,7);mx.fill();}
   for(const m of markers){if(!m.ch)continue;const[a,b]=w2m(m.g.position.x,m.g.position.z);qBadge(mx,a,b,m.ch,9*dpr,dpr);const nn=npcs[m.id]&&npcs[m.id].name;

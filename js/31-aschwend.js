@@ -1,6 +1,6 @@
 /* Der Fluch der Sonnenfratze — 31-aschwend.js. Alle Dateien teilen sich den globalen Gültigkeitsbereich und werden in der Reihenfolge aus index.html geladen. */
 /* ===================== ASCHWEND: DAS VERGLÜHTE DORF (ab Stufe 50) =====================
-   Ein ausgebranntes Dorf südlich der Schlucht, hinter einem Palisadenring und einem Aschenschleier. Erst ab Stufe 50 kommt man hinein.
+   Ein ausgebranntes Dorf nördlich der Schlucht, hinter einem Palisadenring und einem Aschenschleier. Erst ab Stufe 50 kommt man hinein.
    Der Graue Fluch: Im Dorf zählt die Ausrüstung beim Schaden nicht (nur Grundschaden, Talente und Können), Gegner treffen mit einem festen
    Anteil deiner Herzen, und ihre Lebenspunkte richten sich nach deinem Grundschaden. Egal, wie stark du draußen bist: Hier bist du wieder klein.
    Glutsteine: rasten heilt, füllt die Glutflaschen (Taste H statt Tränke) und lässt alle Gegner zurückkehren.
@@ -173,3 +173,12 @@ ANIM.aschwend=dt=>{agVeil(dt);agParts(dt);if(state!=='play')return;agGate();agWa
     else{agClear();}updHUD();}
   if(ASH.in&&ASH.stones)for(const s of ASH.stones){s.gl.scale.setScalar(3.6+Math.sin(time*6+s.k)*.5);s.l.intensity=1+Math.sin(time*9+s.k*2)*.25;}
   if(ASH.veil)ASH.veil.visible=player.lv<AG_LV||Math.hypot(player.pos.x-VC.x,player.pos.z-VC.z)>VR-6;};
+/* ---------- Auffindbar machen: Questbuch-Eintrag mit Ziel auf Karte und Kompass (ab Stufe 40) ---------- */
+function agObj(){if(!F.agIn)return player.lv<AG_LV?`Nördlich der Schlucht, hinter der Lichtbrücke und weiter nach Osten, liegt ein verglühtes Dorf. Der Schleier lässt dich ab Stufe ${AG_LV} hinein (du bist Stufe ${player.lv}).`:'Nördlich der Schlucht, hinter der Lichtbrücke und weiter nach Osten, liegt ein verglühtes Dorf. Folge dem Kompass.';
+  return F.agB?'Der Glöckner schweigt. Die Kerzenfrau tauscht noch immer Glutasche.':'Kämpf dich durch Aschwend und bring den Glöckner vor der Kapelle zum Schweigen.';}
+{const _ql=questList;questList=function(){const q=_ql();if(player.lv>=40||F.agIn)q.push({t:'Das verglühte Dorf',tag:'Nebenquest · Aschwend (ab Stufe 50)',done:!!F.agB,d:agObj()});return q;};}
+{const _qt=questTargets;questTargets=function(){const tq=trackedQ(),t=F.agB||(player.lv<40&&!F.agIn)?[]:[[VC.x,VC.z+VR+6]];if(tq&&tq.t==='Das verglühte Dorf')return F.agIn?[[VC.x,VC.z]]:t;const r=_qt();if(!tq&&!F.agIn)r.push(...t);return r;};}
+/* weitere Orte auf der Karte: die Lichtung des Laubriesen und die Lager am Wegesrand (erst nach dem Weltaufbau bekannt) */
+MAP_POI.push(['Lichtung des Laubriesen',LBP.x,LBP.z,'danger']);
+{const _ba=buildAll;buildAll=function(...a){for(let i=MAP_POI.length-1;i>=0;i--)if(MAP_POI[i][3]==='camp')MAP_POI.splice(i,1);const r=_ba(...a);
+  if(typeof LV!=='undefined'&&LV.camps)for(const c of LV.camps)MAP_POI.push([c.name,c.x,c.z,'camp']);return r;};}
