@@ -112,10 +112,11 @@ function tiFist(s,dt){const f=TI.f[s],N=TI.N,side=s==='L'?-1:1;if(!N||!N.armL)re
 /* Staubring beim Aufschlag (nur Schau) */
 function tiRing(x,z,col){const g=new THREE.Mesh(new THREE.RingGeometry(.85,1,40),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false}));g.rotation.x=-PI/2;g.position.set(x,.3,z);TI.grp.add(g);TI.bolts.push({g,t:0,ring:1});}
 /* Faust auf die Insel: Weltziel → lokal (Faustmitte 2.8 Einheiten über dem Boden) */
-const tiDmg=f=>Math.max(1,Math.ceil(player.maxHp*f));
+/* Anteil der Herzen. 16-kampf rechnet die Stufe noch drauf, deshalb hier wieder herausteilen (sonst wird aus 42 % auf Stufe 42 ein Sofort-K.o.) */
+const tiDmg=f=>Math.max(1,Math.ceil(player.maxHp*f))/(1+player.lv*.035);
 function tiSlam(s,x,z,rest){const f=TI.f[s];if(f.st!=='idle')return false;const d=Math.hypot(x-TI.X,z-TI.Z),m=TI.R-6;if(d>m){x=TI.X+(x-TI.X)/d*m;z=TI.Z+(z-TI.Z)/d*m;}
   f.wp=new THREE.Vector3(x,0,z);TI.tg.updateMatrixWorld();f.loc=TI.tg.worldToLocal(new THREE.Vector3(x,2.8*TS,z));f.st='raise';f.t=0;f.rest=rest;
-  k5Mark(x,z,9.5,1.15*(TI.ph===3?.75:1)+.3,{dmg:tiDmg(.42),col:TI.ph===3?0xff5a3a:0x9ad8ff});return true;}
+  k5Mark(x,z,9.5,1.15*(TI.ph===3?.75:1)+.3,{dmg:tiDmg(.3),col:TI.ph===3?0xff5a3a:0x9ad8ff});return true;}
 function tiE(){const g=new THREE.Group();g.position.set(TI.X,8,TZ+7.6*TS);world.add(g);const pd=Math.max(1,totalDmg()*dmgMul());
   const e=addEnemy(g,{kind:'titan',name:N6.ti,hp:Math.max(40000,Math.round(pd*320)),r:4,hitY:0,dmg:4,xp:Math.round(xpNeed(player.lv)*1.5),gold:5000,ai:titanAI,elite:1,lootTier:9,noRespawn:1,aggro:1,aggroT:1e9,shield:true,noAim:0,t:0,cd:3,st:'intro',sm:0,keep:1});
   return e;}
@@ -143,7 +144,7 @@ function titanAI(e,dt,d){e.kb=null;e.t+=dt;if(!TI.on||TI.dead){return;}tiTarget(
     if(ph===3&&Math.random()<.5)setTimeout(()=>{if(TI.on&&!TI.dead&&state==='play'){const[x2,z2]=lead(.5);tiSlam(x2<TI.X?'R':'L',x2,z2,rest);}},700);e.cd=ph===3?1.6:2.4;}
   else if(ph>=2&&r<.78){tiBeam();e.cd=ph===3?2.2:3;}
   else{/* Felsregen aus den Händen */const from=new THREE.Vector3(TI.X,26,TZ+30);const n=ph===1?6:ph===2?8:11;for(let k=0;k<n;k++){const tx=pp.x+R(-7,7),tz=pp.z+R(-7,7),fl=1.5,v=new THREE.Vector3(tx-from.x,0,tz-from.z).multiplyScalar(1/fl);v.y=(pp.y-from.y+.5*20*fl*fl)/fl;
-      enemyShot(from.clone().add(new THREE.Vector3(R(-14,14),R(-3,3),0)),v,ph===3?0xff7a4a:0xbfa8ff,2.2,20,tiDmg(.16));}sfx('mshot');if(!TI.rT){TI.rT=1;toast('Felsregen! Lauf!');}e.cd=ph===3?1.6:2.4;}}
+      enemyShot(from.clone().add(new THREE.Vector3(R(-14,14),R(-3,3),0)),v,ph===3?0xff7a4a:0xbfa8ff,2.2,20,tiDmg(.1));}sfx('mshot');if(!TI.rT){TI.rT=1;toast('Felsregen! Lauf!');}e.cd=ph===3?1.6:2.4;}}
 /* Augenstrahl: das Auge lädt auf, dann fegt ein Strahl quer über die Insel */
 function tiBeam(){const pp=player.pos,ep=tiEyePos().clone(),dx=pp.x-ep.x,dz=pp.z-ep.z,l=Math.hypot(dx,dz)||1,px=-dz/l,pz=dx/l,s=Math.random()<.5?1:-1;
   const m=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,1,10,1,true),new THREE.MeshBasicMaterial({color:0x7aff9a,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));m.visible=false;TI.grp.add(m);
@@ -154,13 +155,13 @@ function tiBeamTick(dt){const B=TI.beam;if(!B)return;B.t+=dt;const ch=1.1,sw=TI.
   const k=Math.min(1,(B.t-ch)/sw),p=_tv.lerpVectors(B.a,B.b,k);const d=Math.hypot(p.x-TI.X,p.z-TI.Z);if(d>TI.R+2){p.x=TI.X+(p.x-TI.X)/d*(TI.R+2);p.z=TI.Z+(p.z-TI.Z)/d*(TI.R+2);}
   const ep=tiEyePos(),dir=_te.copy(p).sub(ep),L=dir.length();B.m.visible=B.gl.visible=true;B.m.position.copy(ep).addScaledVector(dir,.5);B.m.scale.set(1,L,1);B.m.quaternion.setFromUnitVectors(_UPV,dir.normalize());B.gl.position.copy(p).setY(.5);
   if(Math.random()<.8)burst(p.clone().setY(.4),Math.random()<.5?0x7aff9a:0xffffff);CB.shake=Math.max(CB.shake,.25);
-  if(!B.hit&&Math.hypot(player.pos.x-p.x,player.pos.z-p.z)<2.6&&player.pos.y<1.4){B.hit=1;hurt(tiDmg(.34));}
+  if(!B.hit&&Math.hypot(player.pos.x-p.x,player.pos.z-p.z)<2.6&&player.pos.y<1.4){B.hit=1;hurt(tiDmg(.24));}
   if(k>=1){TI.grp.remove(B.m);TI.grp.remove(B.gl);TI.beam=null;if(TI.eyeGl)TI.eyeGl.scale.setScalar(7);}}
 /* Gewitter (Phase 2+): Blitze in die Wolken und fallende Sterne auf die Insel */
 function tiStorm(dt){if(TI.dead||TI.ph<2||TI.intro<6)return;TI.lt-=dt;
   if(TI.lt<=0){TI.lt=R(1.2,3.5);const a=R(0,TAU),r=R(50,220),x=TI.X+Math.sin(a)*r,z=TI.Z+Math.cos(a)*r;const m=P(G.box,M('tiBolt',()=>new THREE.MeshBasicMaterial({color:0xe8f4ff,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false})),TI.grp,x,40,z,1.2,180,1.2);
     m.rotation.z=R(-.15,.15);TI.bolts.push({g:m,t:0});flash(TI.ph===3?'#ffb0a0':'#e8f0ff',.18);sfx('boom');}
-  if(Math.random()<dt*(TI.ph===3?.9:.5)){const x=player.pos.x+R(-10,10),z=player.pos.z+R(-10,10),d=Math.hypot(x-TI.X,z-TI.Z);if(d<TI.R-2){const dur=1.5;k5Mark(x,z,3.6,dur,{dmg:tiDmg(.22),col:0xffe080});
+  if(Math.random()<dt*(TI.ph===3?.9:.5)){const x=player.pos.x+R(-10,10),z=player.pos.z+R(-10,10),d=Math.hypot(x-TI.X,z-TI.Z);if(d<TI.R-2){const dur=1.5;k5Mark(x,z,3.6,dur,{dmg:tiDmg(.14),col:0xffe080});
       const g=new THREE.Group();g.add(glow(0xffe080,5));P(G.sph,basic(0xfff0c0),g,0,0,0,.8);g.position.set(x+30,70,z-20);TI.grp.add(g);TI.mets.push({g,x,z,t:0,dur});}}}
 function tiFx(dt){for(let i=TI.bolts.length-1;i>=0;i--){const b=TI.bolts[i];b.t+=dt;if(b.ring){const s=1+b.t*40;b.g.scale.set(s,s,1);b.g.material.opacity=Math.max(0,.8-b.t*1.2);if(b.t>.7){TI.grp.remove(b.g);TI.bolts.splice(i,1);}}else if(b.t>.15){TI.grp.remove(b.g);TI.bolts.splice(i,1);}}
   for(let i=TI.mets.length-1;i>=0;i--){const m=TI.mets[i];m.t+=dt;const k=Math.min(1,m.t/m.dur);m.g.position.set(m.x+30*(1-k),70*(1-k)+.5,m.z-20*(1-k));if(Math.random()<.6)burst(m.g.position.clone(),0xffe080);if(k>=1){TI.grp.remove(m.g);TI.mets.splice(i,1);}}}
@@ -229,3 +230,49 @@ function c6Obj(){if(F.c6===1)return player.lv<TI_LV?`Werde stark genug für den 
 {const _mf=markFor;markFor=function(id){if(id==='orlo'&&F.c6===1)return'!';return _mf(id);};}
 {const _qt=questTargets;questTargets=function(){const tq=trackedQ(),t6=F.c6===1?[[RTOR.x,RTOR.z]]:[];if(tq&&tq.t==='Der Titan hinter dem Berg')return t6;const t=_qt();if(!tq)t.push(...t6);return t;};}
 ANIM.titan=dt=>{owTick(dt);tiIntro(dt);if(TI.on)tiFx(dt);if(state!=='play'){if(TI.on&&TI.N&&TI.f&&!TI.dead){tiFist('L',dt);tiFist('R',dt);}if(TI.dead)tiDeadTick(dt);return;}skyTick(dt);};
+
+/* ===== v3.2: Der Titan wehrt sich =====
+   Abschütteln: wer zu gierig auf eine liegende Faust einprügelt, wird von einer Bebenwelle weggeschleudert (Ring vorher sichtbar).
+   Wischschlag: eine Faust fegt eine Druckwelle quer über die Insel. Drüberspringen oder durchrollen.
+   Wutschrei: nach jedem Treffer ins Auge kneift er es zu und schickt eine Schockwelle vom Rand nach innen. */
+const TD={hits:[],ccd:0,kb:null,sw:null,waves:[],flyWas:null,swcd:6};
+{const _oh=onHit;onHit=function(e,v,crit){const r=_oh.apply(this,arguments);if(e&&e.kind==='titan')TD.hits.push(time);return r;};}
+function tdKnock(fx,fz,pow){const pp=player.pos,dx=pp.x-fx,dz=pp.z-fz,l=Math.hypot(dx,dz)||1;TD.kb={x:dx/l,z:dz/l,t:.4,p:pow};if('vy' in player)player.vy=Math.max(player.vy||0,9);}
+function tdShake(e){for(const s of['L','R']){const f=TI.f[s];if(f.st!=='rest')continue;const w=f.wp;
+    k5Mark(w.x,w.z,10,.75,{dmg:tiDmg(.1),col:0xffa040});TD.shk={s,t:0,x:w.x,z:w.z};TD.ccd=TI.ph===3?6:8;TD.hits=[];sfx('roar');
+    if(!TD.sT){TD.sT=1;toast('Die Faust bebt! Der Titan schüttelt dich gleich ab. Raus aus dem Ring!');}return;}}
+function tdSweepStart(){const side=player.pos.x<TI.X?1:-1,s=side<0?'L':'R',f=TI.f[s];if(f.st!=='idle')return false;
+  const z=Math.max(TI.Z-TI.R+4,Math.min(TI.Z+TI.R-4,player.pos.z)),half=Math.sqrt(Math.max(16,TI.R*TI.R-(z-TI.Z)*(z-TI.Z)))-1;
+  const warn=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:0xff5a3a,transparent:true,opacity:.35,depthWrite:false,side:THREE.DoubleSide}));
+  warn.rotation.x=-PI/2;warn.position.set(TI.X,.15,z);warn.scale.set(half*2,5,1);TI.grp.add(warn);
+  const wall=new THREE.Mesh(G.box,new THREE.MeshBasicMaterial({color:0xbff0ff,transparent:true,opacity:.75,blending:THREE.AdditiveBlending,depthWrite:false}));wall.scale.set(1.4,1.2,7);wall.visible=false;TI.grp.add(wall);
+  TD.sw={s,side,t:0,z,a:TI.X+side*half,b:TI.X-side*half,warn,wall,hit:0};f.st='sweep';f.t=0;sfx('roar');
+  if(!TD.wT){TD.wT=1;toast('Er holt zum Wischschlag aus! Spring über die Druckwelle oder roll durch!');}return true;}
+function tdSweepTick(dt){const W=TD.sw;if(!W)return;W.t+=dt;const wind=1.2,run=TI.ph===3?1.1:1.5,k=Math.max(0,Math.min(1,(W.t-wind)/run));
+  W.warn.material.opacity=W.t<wind?.2+.25*Math.abs(Math.sin(W.t*10)):Math.max(0,.35-(W.t-wind));
+  const x=W.a+(W.b-W.a)*k;
+  if(W.t>=wind){W.wall.visible=true;W.wall.position.set(x,.6,W.z);if(Math.random()<.7)burst(new THREE.Vector3(x,R(.3,2),W.z+R(-3,3)),Math.random()<.5?0xbff0ff:0xffffff);CB.shake=Math.max(CB.shake,.2);
+    const pp=player.pos;if(!W.hit&&Math.abs(pp.x-x)<1.6&&Math.abs(pp.z-W.z)<3.8&&pp.y<1.2){W.hit=1;TD.swHits=(TD.swHits|0)+1;hurt(tiDmg(.18));tdKnock(x-W.side*3,pp.z,18);}}
+  if(k>=1){TI.grp.remove(W.warn);TI.grp.remove(W.wall);const f=TI.f[W.s];f.st='lift';f.t=0;TD.sw=null;}}
+/* Faust folgt dem Wischschlag (lokaler Raum des Titanen) */
+{const _tf=tiFist;tiFist=function(s,dt){const W=TD.sw,f=TI.f[s];if(!W||W.s!==s||f.st!=='sweep'||!TI.N||!TI.N.armL)return _tf(s,dt);
+  const wind=1.2,run=TI.ph===3?1.1:1.5,k=Math.max(0,Math.min(1,(W.t-wind)/run)),x=W.t<wind?W.a+W.side*6:W.a+(W.b-W.a)*k;
+  TI.tg.updateMatrixWorld();const want=TI.tg.worldToLocal(new THREE.Vector3(x,(W.t<wind?4.4:3.2)*TS,W.z));f.cur.lerp(want,Math.min(1,dt*(W.t<wind?3:14)));tiIK(TI.N['arm'+s],TI.N['fore'+s],TI_S[s],f.cur,s==='L'?-1:1);};}
+/* Wutschrei: Schockwelle vom Rand nach innen */
+function tdWave(){const m=new THREE.Mesh(new THREE.RingGeometry(.94,1,64),new THREE.MeshBasicMaterial({color:0xff7a4a,transparent:true,opacity:.85,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));
+  m.rotation.x=-PI/2;m.position.set(TI.X,.4,TI.Z);TI.grp.add(m);TD.waves.push({m,t:0,hit:0});sfx('boom');CB.shake=Math.max(CB.shake,.8);
+  if(!TD.uT){TD.uT=1;toast('Wutschrei! Eine Schockwelle rollt vom Rand heran. Spring drüber!');}}
+function tdWaves(dt){for(let i=TD.waves.length-1;i>=0;i--){const w=TD.waves[i];w.t+=dt;const r=Math.max(.5,TI.R+2-w.t*(TI.ph===3?13:10));w.m.scale.set(r,r,1);
+  const d=Math.hypot(player.pos.x-TI.X,player.pos.z-TI.Z);if(!w.hit&&Math.abs(d-r)<1.1&&player.pos.y<1.1){w.hit=1;hurt(tiDmg(.15));}
+  if(r<=.5){TI.grp.remove(w.m);TD.waves.splice(i,1);}}}
+{const _ai=titanAI;titanAI=function(e,dt,d){_ai(e,dt,d);if(!TI.on||TI.dead||e.st!=='fight')return;
+  TD.ccd-=dt;TD.swcd-=dt;TD.hits=TD.hits.filter(t=>time-t<2.5);
+  if(TD.hits.length>=(TI.ph===3?6:8)&&TD.ccd<=0)tdShake(e);
+  if(TD.shk){TD.shk.t+=dt;if(TD.shk.t>.75){const f=TI.f[TD.shk.s],pp=player.pos;if(Math.hypot(pp.x-TD.shk.x,pp.z-TD.shk.z)<10.5)tdKnock(TD.shk.x,TD.shk.z,24);if(f.st==='rest'){f.st='lift';f.t=0;}TD.shk=null;}}
+  if(!TD.sw&&TD.swcd<=0&&e.cd>0&&e.cd<.6&&TI.f.L.st==='idle'&&TI.f.R.st==='idle'&&!TI.beam&&Math.random()<(TI.ph===1?.35:.5)){if(tdSweepStart()){e.cd=Math.max(e.cd,2.8);TD.swcd=TI.ph===3?7:10;}}
+  const fl=TI.fly&&TI.fly.mode==='strike';if(TD.flyWas&&!fl){setTimeout(()=>{if(TI.on&&!TI.dead){tdWave();if(TI.ph>=2)setTimeout(()=>{if(TI.on&&!TI.dead)tdWave();},1300);}},900);}TD.flyWas=fl;};}
+ANIM.titanDef=dt=>{if(!TI.on||state!=='play'){return;}tdSweepTick(dt);tdWaves(dt);
+  if(TD.kb&&TD.kb.t>0){TD.kb.t-=dt;player.pos.x+=TD.kb.x*TD.kb.p*dt;player.pos.z+=TD.kb.z*TD.kb.p*dt;constrain(player.pos);}
+  if(TI.dead&&(TD.sw||TD.waves.length)){if(TD.sw){TI.grp.remove(TD.sw.warn);TI.grp.remove(TD.sw.wall);TD.sw=null;}for(const w of TD.waves)TI.grp.remove(w.m);TD.waves=[];}};
+{const _es=enterSky;enterSky=function(...a){if(TD.sw){TI.grp&&TI.grp.remove(TD.sw.warn);TI.grp&&TI.grp.remove(TD.sw.wall);}for(const w of TD.waves)TI.grp&&TI.grp.remove(w.m);
+  Object.assign(TD,{hits:[],ccd:0,kb:null,sw:null,waves:[],flyWas:null,swcd:6,shk:null});return _es(...a);};}

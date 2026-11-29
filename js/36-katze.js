@@ -20,8 +20,8 @@ const CAT_COL={schwarz:{n:'Schwarz',h:0x2a2632},weiss:{n:'Weiß',h:0xffffff},kue
 const CAT_KIND={ohren:{n:'Katzenohren',m:'k_ohren',p:2500},socken:{n:'Pfotensocken',m:'k_socke',p:2500},pfoten:{n:'Samtpfoten',m:'k_pfote',p:6000}};
 /* eigene Plätze, nicht aufzählbar, damit zufällige Beute sie nie würfelt */
 Object.defineProperty(SLOTS,'ohren',{value:{n:'Katzenohren',g:'n',bases:['Katzenohren'],main:'gold'},enumerable:false});
-Object.defineProperty(SLOTS,'socken',{value:{n:'Socken',g:'f',bases:['Pfotensocken'],main:'spd'},enumerable:false});
-Object.assign(ISZ,{ohren:[1,1],socken:[1,1]});Object.assign(IWT,{ohren:.2,socken:.3});Object.assign(SLOTN,{ohren:'Katzenohren',socken:'Socken'});
+Object.defineProperty(SLOTS,'socken',{value:{n:'Schuhe',g:'f',bases:['Pfotensocken'],main:'spd'},enumerable:false});
+Object.assign(ISZ,{ohren:[1,1],socken:[1,1]});Object.assign(IWT,{ohren:.2,socken:.3});Object.assign(SLOTN,{ohren:'Katzenohren',socken:'Schuhe'});
 const catTier=()=>Math.max(1,Math.min(12,Math.round((player.lv||1)/4)));
 function catItem(kind,col){const t=catTier(),cn=CAT_COL[col].n;
   if(kind==='pfoten'){const it=makeItem(t,3,'stab');it.kind='pfoten';it.col=col;it.name=`Samtpfoten (${cn})`;it.st.krit=(it.st.krit||0)+8;it.st.spd=(it.st.spd||0)+6;it.val=1500;return it;}

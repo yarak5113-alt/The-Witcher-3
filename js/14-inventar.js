@@ -85,7 +85,7 @@ renderInv=function(){const L=$('invL');L.textContent='';const wrap=el('div','sk-
   const eq=el('section','sk-col sk-eq');eq.appendChild(el('h3','',`${CL().ic} ${customName()||'Fennick'} · ${CL().n} · Stufe ${player.lv}`));
   const doll=el('div','sk-doll');const POS={hut:[1.2,0],stab:[0,2.2],robe:[1.2,2.2],amu:[3.4,2.2],ohren:[3.4,.6],socken:[3.4,3.4]};
   for(const s of Object.keys(POS)){const[w,h]=ISZ[s],[x,y]=POS[s];const sl=el('div','sk-slot sk-drop');sl.dataset.drop='eq:'+s;sl.style.left=`calc(var(--cell)*${x})`;sl.style.top=`calc(var(--cell)*${y})`;sl.style.width=`calc(var(--cell)*${w})`;sl.style.height=`calc(var(--cell)*${h})`;
-    sl.appendChild(el('small','',{stab:'Waffe',hut:'Kopf',robe:'Körper',amu:'Amu',ohren:'Ohren',socken:'Socken'}[s]));const it=RPG.eq[s];if(it)sl.appendChild(itemEl(it,w,h,{k:'eq',slot:s}));doll.appendChild(sl);}
+    sl.appendChild(el('small','',{stab:'Waffe',hut:'Kopf',robe:'Körper',amu:'Amu',ohren:'Ohren',socken:'Schuhe'}[s]));const it=RPG.eq[s];if(it)sl.appendChild(itemEl(it,w,h,{k:'eq',slot:s}));doll.appendChild(sl);}
   eq.appendChild(doll);
   const sk=el('div','sk-skins');sk.appendChild(el('h4','','Garderobe'));const sr=el('div','row2');(SKINS[player.cls]||SKINS.magier).forEach((s,i)=>{const b=el('button','sk-skin'+(skinIdx()===i?' on':'')+(SKIN_LV[i]>player.lv?' lock':''));b.type='button';
     const sw=el('i');sw.style.background=hex6(s.robe);sw.style.boxShadow=`0 0 8px ${hex6(s.orb)}`;b.appendChild(sw);b.appendChild(el('span','',SKIN_LV[i]>player.lv?`🔒 Stufe ${SKIN_LV[i]}`:s.n));b.title=s.n;b.onclick=()=>{setSkin(i);renderInv();};sr.appendChild(b);});sk.appendChild(sr);eq.appendChild(sk);
