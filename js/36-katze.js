@@ -109,7 +109,7 @@ function miezUI(){state='menu';$('shopP').querySelector('h2').textContent='Mietz
       {n:'🎁 10 Kapseln ziehen',c:'#ff8ac0',d:'Zehn auf einmal, eine gratis.',p:MZ.price*9+' Gold',ok:()=>player.gold>=MZ.price*9,buy:()=>{player.gold+=MZ.price;for(let i=0;i<10;i++)miezDraw();}}];
     for(const kind in CAT_KIND)for(const col in CAT_COL){if(catOwned(kind,col))continue;const K=CAT_KIND[kind],p=K.p;
       out.push({n:`${K.n} (${CAT_COL[col].n})`,c:kind==='pfoten'?RAR[3].c:RAR[2].c,d:kind==='pfoten'?'Waffe · Legendär · wächst mit deiner Stufe · Krit und Tempo':kind==='ohren'?'Kopfschmuck mit Glöckchen · Glück und Krit':'Bis zum Oberschenkel · Tempo und Blocken · hinterlässt Pfotenabdrücke',p:p+' Gold',ok:()=>player.gold>=p,buy:()=>{player.gold-=p;catGive(kind,col,'kauf');}});}
-    return out;};
+    if(typeof petRows==='function')out.push(...petRows());return out;};
   const draw=()=>{const rs=rows();$('shopL').innerHTML=`<p style="margin:0 0 6px">Gold: <b style="color:var(--gold)">${player.gold}</b></p>`+rs.map((r,i)=>`<div class="shop"><div><b style="color:${r.c}">${r.n}</b><p>${r.d}</p></div><button class="btn" data-i="${i}" ${r.ok()?'':'disabled'}>${r.p}</button></div>`).join('');
     $('shopL').querySelectorAll('button').forEach(b=>b.onclick=()=>{const r=rs[+b.dataset.i];if(r&&r.ok()){r.buy();updHUD();save();draw();}});};draw();$('shopP').hidden=false;}
 function miezBuild(){if(MZ.g&&MZ.g.parent)MZ.g.parent.remove(MZ.g);const g=new THREE.Group(),y=H(MZ.x,MZ.z);g.position.set(MZ.x,(isFinite(y)?y:0),MZ.z);g.rotation.y=Math.atan2(-MZ.x,-MZ.z);world.add(g);MZ.g=g;
