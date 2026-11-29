@@ -43,7 +43,7 @@ ANIM.udHint=()=>{if(F.udT||state!=='play'||(F.c4|0)<5||player.lv<UD_LV||(F.ud|0)
 function udCheck(){return tex('udChk',64,64,(g,w,h)=>{for(let y=0;y<8;y++)for(let x=0;x<8;x++){g.fillStyle=(x+y)%2?'#f0e8ff':'#2a1048';g.fillRect(x*8,y*8,8,8);}});}
 function udCheckMat(k){return M('udChkM'+k,()=>new THREE.MeshLambertMaterial({map:udCheck(),color:k?0xff9ae8:0xffffff,emissive:k?0x401030:0x201040}));}
 function udBuild(){for(const s of UD.spots)world.remove(s.g);UD.spots=[];for(let i=MAP_POI.length-1;i>=0;i--)if(MAP_POI[i][4]==="ud")MAP_POI.splice(i,1);if((F.c4|0)<5)return;
-  if((F.ud|0)===1)for(const w of UDW)if(!udW()[w.id])MAP_POI.push([w.n,w.x,w.z,"danger","ud"]);
+  if((F.ud|0)<=1)for(const w of UDW)if(!udW()[w.id])MAP_POI.push([w.n+((F.ud|0)?"":" (erst Vega fragen)"),w.x,w.z,"danger","ud"]);
   for(const w of UDW){if(udW()[w.id])continue;const y=H(w.x,w.z),gy=isFinite(y)?y:0,g=new THREE.Group();g.position.set(w.x,gy,w.z);world.add(g);const cubes=[];
     for(let k=0;k<7;k++){const c=P(G.box,udCheckMat(k%2),g,R(-3,3),R(1,5),R(-3,3),R(.5,1.4),R(.5,1.4),R(.5,1.4));c.userData.v=R(.5,2);cubes.push(c);}
     const tr=P(G.cone,M('udTree',()=>lam({color:0x3a8a4a})),g,2.5,4.2,-1,1.4,3,1.4);tr.rotation.z=PI;P(G.cyl,M('udTrunk',()=>lam({color:0x6a4a2a})),g,2.5,6.3,-1,.25,1.4,.25);
@@ -71,10 +71,10 @@ function udRissBuild(){if(UD.riss){world.remove(UD.riss);UD.riss=null;}if((F.ud|
   const fr=new THREE.Group();fr.position.y=4;g.add(fr);for(let k=0;k<16;k++){const a=k/16*TAU;P(G.box,udCheckMat(k%2),fr,Math.sin(a)*3.4,Math.cos(a)*3.4,0,.8,.8,.8).rotation.z=-a;}
   const c=P(G.circ,new THREE.MeshBasicMaterial({color:0x14062a,transparent:true,opacity:.92,side:THREE.DoubleSide}),fr,0,0,0,3,3,1);g.add(glow(0xd88aff,12));UD.riss=g;UD.rissF=fr;UD.rissC=c;
   inter.push({x:UDR.x,z:UDR.z+1.5,r:3.4,label:'Durch den Riss gehen',fn:()=>{if((F.ud|0)!==2){toast('Der Riss ist zu.');return;}IR.rooms.riss.out={x:UDR.x,z:UDR.z+4,ry:0};flash('#d88aff',1);sfx('wake');enterRoom('riss');}});}
-{const _ba=buildAll;buildAll=function(...a){const r=_ba(...a);try{UD.spots=[];UD.riss=null;udBuild();}catch(e){console.error(e);}return r;};}
+{const _ba=buildAll;buildAll=function(...a){const r=_ba(...a);try{UD.spots=[];UD.riss=null;UD.built=(F.c4|0)>=5;udBuild();}catch(e){console.error(e);}return r;};}
 ANIM.udWelt=dt=>{for(const s of UD.spots){if(!s.g.parent)continue;for(const c of s.cubes){c.rotation.x+=dt*c.userData.v;c.rotation.y+=dt*c.userData.v*.7;c.position.y+=Math.sin(time*2+c.userData.v*5)*dt*.6;}}
   if(UD.rissF){UD.rissF.rotation.z+=dt*.6;UD.rissF.rotation.y=Math.sin(time*.7)*.4;if(UD.rissC)UD.rissC.material.opacity=.8+Math.sin(time*5)*.12;}
-  if(UD.spot&&UD.mini.length&&UD.mini.every(e=>e.hp<=0)){const w=UD.spot;UD.spot=null;UD.mini=[];udW()[w.id]=1;for(let i=MAP_POI.length-1;i>=0;i--)if(MAP_POI[i][4]==='ud'&&MAP_POI[i][0]===w.n)MAP_POI.splice(i,1);const s=UD.spots.find(o=>o.w===w);if(s){world.remove(s.g);UD.spots.splice(UD.spots.indexOf(s),1);}
+  if(UD.spot&&UD.mini.length&&UD.mini.every(e=>e.hp<=0)){const w=UD.spot;UD.spot=null;UD.mini=[];udW()[w.id]=1;for(let i=MAP_POI.length-1;i>=0;i--)if(MAP_POI[i][4]==='ud'&&MAP_POI[i][0].startsWith(w.n))MAP_POI.splice(i,1);const s=UD.spots.find(o=>o.w===w);if(s){world.remove(s.g);UD.spots.splice(UD.spots.indexOf(s),1);}
     sfx('chime');udPiece(['hut','amu','stab']);toast(`${w.n} ist entknotet!`);
     if(udDone()&&(F.ud|0)===1){F.ud=2;setTimeout(()=>{toast('Alle drei Wirrstellen sind entknotet. Bei der Sternenakademie reißt der Himmel auf!');udRissBuild();},1600);}save();}
   for(const e of UD.mini)if(e.hp>0&&e.rings)e.rings.forEach((r,i)=>{r.rotation.x+=dt*(1+i);r.rotation.y+=dt*(1.5-i*.4);});};
@@ -158,3 +158,5 @@ function udWin(){for(const f of UD.fakes)if(f.hp>0){f.hp=0;world.remove(f.g);}UD
       [N9.ud,'DER HAT GEGUCKT. AUF DICH. SCHACH.'],[N.nar,'Das Unding zerfällt in tausend karierte Würfel, die nach oben fallen. Der Riss schließt sich mit einem Geräusch wie ein Reißverschluss.']],
       ()=>{udPiece(['robe','hut','amu','stab']);feed('+1 Sternenkern','#9af0ff');toast('Geh zurück zu Astronomin Vega.');save();});},1500);}
 MAP_POI.push(['Der Riss (Kapitel 9)',UDR.x,UDR.z,'danger']);
+/* Wirrstellen sofort nach dem Sternenfresser zeigen, nicht erst nach dem nächsten Laden */
+ANIM.udAppear=()=>{if(UD.built||state!=='play'||(F.c4|0)<5||(F.ud|0)>=2)return;UD.built=1;if(!UD.spots.length&&!udDone())udBuild();};
