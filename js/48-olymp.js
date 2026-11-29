@@ -25,16 +25,17 @@ const OLS={tide:0,zeus:0};
     setTimeout(()=>{if(e.hp>0)spellHit(e,Math.round(totalDmg()*dmgMul()*1.5),p.clone().setY(p.y+(e.hitY||1)));},60);}return r;};}
 function hermesSandals(){return{id:RPG.uid++,slot:'socken',r:5,kind:'socken',col:'weiss',name:'Flügelsandalen des Hermes',st:{spd:14,def:8},lvl:13,val:20000};}
 /* ---------- Kapitel-Fluss ---------- */
-function olObj(){switch(F.ol|0){case 1:return'Sprich auf dem Olymp mit Zeus vor seinem Thron.';
+function olObj(){switch(F.ol|0){case 0:return player.lv<OL_LV?`Hermes wartet auf dem Marktplatz (Karte: „Hermes · Zum Olymp“). Er holt dich erst ab Stufe ${OL_LV} ab – du bist Stufe ${player.lv}.`:'Sprich mit Hermes auf dem Marktplatz. Er bringt dich zum Olymp.';case 1:return'Sprich auf dem Olymp mit Zeus vor seinem Thron.';
   case 2:{const g=olG();return`Besteh die Götter: Ares im Kriegsfeld ${g.ares?'✓':'○'}, Poseidon im Meerestempel ${g.poseidon?'✓':'○'}, Hades in der Unterwelt ${g.hades?'✓':'○'}.`;}
   case 3:return'Alle drei sind besiegt. Tritt vor Zeus. Diesmal kämpft er selbst.';}return'Der Olymp hat dich anerkannt.';}
-{const _ql=questList;questList=function(){const q=_ql();if((F.ol|0)>=1)q.splice(0,0,{t:'Der Zorn des Olymp',tag:'Hauptquest · Kapitel 10',done:(F.ol|0)>=4,d:olObj()});
+{const _ql=questList;questList=function(){const q=_ql();if((F.ol|0)>=1||(F.ud|0)>=4)q.splice(0,0,{t:'Der Zorn des Olymp',tag:'Hauptquest · Kapitel 10',done:(F.ol|0)>=4,d:olObj()});
   const gs=Object.keys(GIFT).filter(k=>olG()[k]);if(gs.length)q.push({t:'Göttergaben',tag:'Segen · Olymp',done:false,d:gs.map(k=>`${GIFT[k].n}: ${GIFT[k].d}`).join(' · ')});return q;};}
 {const _qt=questTargets;questTargets=function(){const tq=trackedQ();if(tq&&tq.t==='Der Zorn des Olymp'){if(!IR.on)return[[HERM.x,HERM.z]];return[];}return _qt();};}
 {const _mf=markFor;markFor=function(id){if(id==='hermes'&&(F.ud|0)>=4&&!(F.ol|0))return'!';if(id==='zeus_ol'&&((F.ol|0)===1||(F.ol|0)===3))return'!';return _mf(id);};}
 /* ---------- Hermes auf dem Marktplatz ---------- */
-function hermesBuild(){if((F.ud|0)<4)return;const v=namedVillager(HERM.x,HERM.z,200,1.2);npc('hermes',NG.he+', der Götterbote',v,()=>talkHermes());
+function hermesBuild(){if((F.ud|0)<4||(npcs.hermes&&npcs.hermes.g&&npcs.hermes.g.parent))return;const v=namedVillager(HERM.x,HERM.z,200,1.2);npc('hermes',NG.he+', der Götterbote',v,()=>talkHermes());
   const lb=labelSprite('Hermes · Zum Olymp','#bfe0ff',300);lb.position.set(0,4.2,0);v.add(lb);}
+let hermesT=0;ANIM.hermesKommt=()=>{if((F.ud|0)>=4&&!hermesT){hermesT=1;setTimeout(()=>{try{hermesBuild();}catch(e){console.error(e);}},4000);}};
 {const _ba=buildAll;buildAll=function(...a){const r=_ba(...a);try{hermesBuild();}catch(e){console.error(e);}return r;};}
 function olUp(){IR.rooms.olymp.out={x:HERM.x+2,z:HERM.z+3,ry:0};flash('#ffffff',1);sfx('wake');enterRoom('olymp');}
 function talkHermes(){const n=NG.he,c=F.ol|0;

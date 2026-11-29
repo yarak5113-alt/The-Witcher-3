@@ -141,7 +141,7 @@ function mpTick(dt){
       if(Math.hypot(c.x-bp.x,c.y+e.hitY-bp.y,c.z-bp.z)<e.r+.5){if(e.shield)burst(bp.clone(),0xffd040);else coopDamage(e,b.dm,b.from);b.life=0;break;}}
     const gy=H(bp.x,bp.z);if(isFinite(gy)&&bp.y<gy)b.life=0;if(b.life<=0){scene.remove(b.m);remoteBolts.splice(i,1);}}
   if(!room)return;
-  if(state!=='title'){mpT-=dt;if(mpT<0){mpT=.1;const p=player.pos;room.presence({p:[+p.x.toFixed(2),+p.y.toFixed(2),+p.z.toFixed(2),+player.rot.toFixed(2)],h:+myHue.toFixed(3),cl:player.cls,sk:skinIdx(),nm:customName(),dn:DN.s?DN:undefined,vote:okVote(myVote)?myVote:undefined,bal:myBal||undefined,lv:player.lv,hp:player.hp,dm:player.dmg,rg:curReg,em:emote,say:sayMsg,sh:lastShot,bh:lastBH,heal:healMsg}).catch(()=>{});}}
+  if(state!=='title'){mpT-=dt;if(mpT<0){mpT=.1;const p=player.pos;room.presence({p:[+p.x.toFixed(2),+p.y.toFixed(2),+p.z.toFixed(2),+player.rot.toFixed(2)],h:+myHue.toFixed(3),cl:player.cls,sk:skinIdx(),nm:customName(),dn:DN.s?DN:undefined,vote:okVote(myVote)?myVote:undefined,bal:myBal||undefined,lv:player.lv,hp:player.hp,dm:player.dmg,rg:curReg,em:emote,say:sayMsg,sh:lastShot,bh:lastBH,heal:healMsg,eq:typeof myLook==='function'?myLook():undefined}).catch(()=>{});}}
   const seenP=new Set();
   for(const p of room.peers()){if(p.isMe&&p.sameTab)continue;const pr=p.presence||{};const q=pr.p;if(!Array.isArray(q)||q.length<4||!q.every(Number.isFinite))continue;seenP.add(p.peer);
     let r=remotes.get(p.peer);if(!r){r=newRemote(p,pr);remotes.set(p.peer,r);updOnline();}

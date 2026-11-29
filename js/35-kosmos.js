@@ -18,16 +18,16 @@ function koTick(dt){if(activeBoss&&activeBoss.hp>0){if(activeBoss.kind==='nimm')
 /* Treffer im Himmelsschlund kosten einen festen, gedeckelten Anteil der Herzen (höchstens 12 %), nie mehr den rohen Wert: kein Wegklatschen mehr */
 {const _h=hurt;hurt=function(n){if(SK.on&&state==='play')n=Math.max(1,Math.ceil(player.maxHp*Math.min(.12,n*.035)))/(1+player.lv*.035);/* 16-kampf rechnet die Stufe wieder drauf: am Ende bleibt genau der Anteil */_h(n);};}
 /* ---------- Schwarzes Loch (Nimmersatt, letztes Drittel) ---------- */
-function koBlackHole(dt){const e=SK.list&&SK.list.find(x=>x.kind==='nimm'&&x.hp>0);if(!e||e.hp>e.max*.3){if(KO.bh)koBhEnd();return;}
-  if(!KO.bh){KO.cd=(KO.cd===undefined?4:KO.cd)-dt;if(KO.cd>0)return;KO.cd=12;const g=new THREE.Group();scene.add(g);const core=P(G.sph,basic(0x000000),g,0,0,0,1);const halo=glow(0x9a6aff,10);g.add(halo);
+function koBlackHole(dt){const e=SK.list&&SK.list.find(x=>x.kind==='nimm'&&x.hp>0);if(!e||e.hp>e.max*.5){if(KO.bh)koBhEnd();return;}
+  if(!KO.bh){KO.cd=(KO.cd===undefined?4:KO.cd)-dt;if(KO.cd>0)return;KO.cd=9;const g=new THREE.Group();scene.add(g);const core=P(G.sph,basic(0x000000),g,0,0,0,1);const halo=glow(0x9a6aff,10);g.add(halo);
     const sh=[];for(let k=0;k<10;k++){const s=new THREE.Group();s.add(glow(k%2?0xfff0b0:0x9ad8ff,2.2));P(G.oct,basic(0xffffff),s,0,0,0,.35);g.add(s);sh.push({s,a:k/10*TAU,hit:0});}
-    KO.bh={t:0,g,core,halo,sh,e};toast('Nimmersatt wird zum Schwarzen Loch! Lauf gegen den Sog und weich den Splittern aus!');sfx('roar');CB.shake=Math.max(CB.shake,.8);flash('#2a0a4a',.5);}
+    KO.bh={t:0,g,core,halo,sh,e};toast('Nimmersatt wird zum Schwarzen Loch! Der Sog wird immer stärker. Lauf dagegen an, nicht in die Mitte!');sfx('roar');CB.shake=Math.max(CB.shake,.8);flash('#2a0a4a',.5);}
   const B=KO.bh,p=e.g.position,pp=player.pos;B.t+=dt;const k=Math.min(1,B.t/1.2);B.g.position.set(p.x,5,p.z);B.core.scale.setScalar(.5+k*2.5+Math.sin(time*20)*.1);B.halo.scale.setScalar(10+k*14);
-  const dx=p.x-pp.x,dz=p.z-pp.z,l=Math.hypot(dx,dz);if(l>3&&pp.y<4){const s=3.6*dt/l;pp.x+=dx*s;pp.z+=dz*s;constrain(pp);}
+  const dx=p.x-pp.x,dz=p.z-pp.z,l=Math.hypot(dx,dz);if(l>3&&pp.y<4){const s=Math.min(10.5,6+B.t*.9)*dt/l;pp.x+=dx*s;pp.z+=dz*s;constrain(pp);}B.ch=(B.ch||0)-dt;if(l<4.5&&B.ch<=0&&state==="play"){B.ch=.6;hurt(3);burst(pp.clone().setY(1.5),0x9a6aff);}
   const r=Math.max(5,18-B.t*2.4);for(const o of B.sh){o.a+=dt*(1.6+B.t*.25);o.s.position.set(Math.sin(o.a)*r,-4+Math.sin(o.a*3)*.6,Math.cos(o.a)*r);
     const wx=p.x+o.s.position.x,wz=p.z+o.s.position.z;o.hit-=dt;if(o.hit<=0&&Math.hypot(wx-pp.x,wz-pp.z)<1.6&&pp.y<3){o.hit=1;hurt(3);}}
   if(Math.random()<dt*20)burst(new THREE.Vector3(p.x+R(-12,12),R(1,8),p.z+R(-12,12)),0x9a6aff);
-  if(B.t>5.5)koBhEnd();}
+  if(B.t>7)koBhEnd();}
 function koBhEnd(){if(!KO.bh)return;scene.remove(KO.bh.g);KO.bh=null;CB.shake=Math.max(CB.shake,.4);}
 /* ---------- Sternenkerne ---------- */
 {const _k=killE;killE=function(e){_k(e);const i=RISS_N.indexOf(e.name);
