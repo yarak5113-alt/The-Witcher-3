@@ -2,7 +2,7 @@
 /* ===== Wartungsmodus =====
    WARTUNG=true sperrt das Spiel: Ein Bildschirm liegt über allem, Start und Weiterspielen tun nichts.
    Zum Testen trotzdem spielen: an die Adresse ?dev anhängen (z. B. index.html?dev). Zum Freigeben WARTUNG=false setzen. */
-const WARTUNG=true;
+const WARTUNG=false;
 const WARTUNG_TXT='Wir bauen gerade neue Kapitel, Wälder und Dörfer ein. Schau bald wieder vorbei!';
 if(WARTUNG&&!/[?&]dev\b/.test(location.search)){
   const w=document.createElement('div');w.id='wartung';
