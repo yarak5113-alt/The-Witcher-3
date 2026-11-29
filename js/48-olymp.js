@@ -94,9 +94,9 @@ function olGo(id){const back=IR.back||{x:HERM.x+2,z:HERM.z+3,ry:0},cur=IR.rooms[
 function olEnter(k){const A=OL_AR[k];if((F.ol|0)<2){toast('Zeus will dich zuerst sehen.');return;}if(k==='gipfel'){if((F.ol|0)!==3)return;}
   else if(olG()[A.god]){toast(A.god==='ares'?'Ares schmollt in seinem Tempel.':A.god==='poseidon'?'Poseidon trocknet sich ab. Er will dich nicht sehen.':'Hades hat das Tor von innen zugesperrt.');return;}
   flash('#ffffff',.8);olGo(k);}
-{const _lr=leaveRoom;leaveRoom=function(){const id=IR.on;if(OL_AR[id]){const at=OL_AR[id].at;olGo('olymp');const H_=IR.rooms.olymp;player.pos.set(H_.x+at[0],0,H_.z+at[1]+(id==='gipfel'?10:5));player.check.copy(player.pos);return;}_lr();};}
+{const _lr=leaveRoom;leaveRoom=function(){const id=IR.on;if(OL_AR[id]&&!(IR.back&&IR.back.x>13000)){const at=OL_AR[id].at;olGo('olymp');const H_=IR.rooms.olymp;player.pos.set(H_.x+at[0],0,H_.z+at[1]+(id==='gipfel'?10:5));player.check.copy(player.pos);return;}_lr();};}
 /* ---------- Kampfräume ---------- */
-function olArena(id,name,w,fog,wall,floor,deco){irRoom({id,name,w,d:w,h:50,fog,wall,floor,deco,enter:R_=>{const k=OL_AR[id].god;if(k==='zeus'?(F.ol|0)===3:!olG()[k])setTimeout(()=>godSpawn(k,R_),1400);},leave:()=>godClear()});}
+function olArena(id,name,w,fog,wall,floor,deco){irRoom({id,name,w,d:w,h:50,fog,wall,floor,deco,enter:R_=>{const k=OL_AR[id].god;if(k==='zeus'?((F.ol|0)===3&&olG().ares&&olG().poseidon):!olG()[k])setTimeout(()=>godSpawn(k,R_),1400);},leave:()=>godClear()});}
 olArena('kriegsfeld','Das Kriegsfeld des Ares',72,'#5a2a1a',()=>olSky('#2a0a06','#c86a3a'),olWarTex,(R_,g)=>{g.add(new THREE.HemisphereLight(0xffd0b0,0x5a2010,.8));
   for(let i=0;i<30;i++){const x=R(-32,32),z=R(-32,32);if(Math.hypot(x,z)<10)continue;const s=P(G.cyl,M('olSpear',()=>lam({color:0x5a3a20})),g,x,1.2,z,.06,2.6,.06);s.rotation.set(R(-.4,.4),0,R(-.4,.4));}
   for(let i=0;i<8;i++){const a=i/8*TAU;olPut(g,'olymp_saeule',Math.sin(a)*33,Math.cos(a)*33,.9);}const l=new THREE.PointLight(0xff8a4a,1.4,90,1);l.position.set(0,20,0);g.add(l);});
@@ -106,7 +106,7 @@ olArena('meerestempel','Der Meerestempel des Poseidon',80,'#1a5a7a',()=>olSky('#
   R_.safe=[[-20,10],[20,10],[0,26]];for(const[x,z]of R_.safe){const m=new THREE.Mesh(new THREE.RingGeometry(3.4,4,40),new THREE.MeshBasicMaterial({color:0xfff2c8,transparent:true,opacity:.75,side:THREE.DoubleSide,depthWrite:false}));m.rotation.x=-PI/2;m.position.set(x,.2,z);g.add(m);
     const sh=P(G.sph,M('olShell',()=>lam({color:0xffd8c8,emissive:0x302010})),g,x,.4,z,.8,.4,.8);}
   for(let i=0;i<6;i++){olPut(g,'olymp_saeule',-36+i*14.4,-16,.8);}const l=new THREE.PointLight(0x7af0ff,1.3,100,1);l.position.set(0,24,0);g.add(l);});
-olArena('unterwelt','Die Unterwelt',72,'#0a140e',()=>olSky('#000000','#0a3a1a',true),olHellTex,(R_,g)=>{g.add(new THREE.HemisphereLight(0x8affb0,0x0a0a10,.6));
+olArena('unterwelt','Thronsaal des Hades',72,'#0a140e',()=>olSky('#000000','#0a3a1a',true),olHellTex,(R_,g)=>{g.add(new THREE.HemisphereLight(0x8affb0,0x0a0a10,.6));
   for(let i=0;i<10;i++){const a=i/10*TAU;const gl=glow(0x3aff8a,5);gl.position.set(Math.sin(a)*32,2,Math.cos(a)*32);g.add(gl);P(G.cyl,M('olHellP',()=>lam({color:0x1a1622})),g,Math.sin(a)*32,.8,Math.cos(a)*32,.8,1.6,.8);}
   olPut(g,'hades_tor',0,-33,1);const ring=new THREE.Mesh(new THREE.RingGeometry(1,1.06,80),new THREE.MeshBasicMaterial({color:0x3aff8a,transparent:true,opacity:.0,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-PI/2;ring.position.y=.15;g.add(ring);R_.styx=ring;
   const out=new THREE.Mesh(new THREE.RingGeometry(1,60,80),new THREE.MeshBasicMaterial({color:0x1aff6a,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}));out.rotation.x=-PI/2;out.position.y=.1;g.add(out);R_.styxO=out;
@@ -246,7 +246,7 @@ function godWin(){const id=GD.id,G_=GODS[id],e=GD.e;for(const o of GD.adds)if(o.
     if(id==='zeus'){zeusFall();return;}
     olG()[id]=1;dialog(G_.win,()=>{const R_=IR.rooms[G_.room];dropItem(makeItem(13,4),R_.x,R_.z-4);grant(Math.round(xpNeed(player.lv)*.8),5000,'');
       if(typeof agBanner==='function')agBanner('GÖTTERGABE',GIFT[id].n+' · '+GIFT[id].d,G_.cs,4);
-      if(ol3Done()&&(F.ol|0)===2){F.ol=3;setTimeout(()=>toast('Alle drei Götter sind besiegt. Zeus erwartet dich vor seinem Thron.'),4200);}save();});},1500);}
+      if(typeof owGodWon==='function')owGodWon(id);save();});},1500);}
 function zeusFall(){const n=NG.ze;dialog([[N.nar,'Zeus sinkt auf ein Knie. Der Donner verstummt. Zum ersten Mal seit sehr langer Zeit ist es auf dem Olymp ganz still.'],
     [n,'… Genug.'],[n,'Weißt du, warum ich Angst vor dir hatte, Fennick? Nicht wegen der Weissagung. Wegen dem, was an Sols Gesicht frisst.'],
     [n,'Die Fratze ist ein Splitter aus dem Nichts, wie dein Unding. Sie frisst Göttliches. Ich kann sie nicht berühren. Keiner von uns kann das. Aber du.'],
