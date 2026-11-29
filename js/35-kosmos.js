@@ -6,7 +6,7 @@
    Sternenkerne: jeder Rissbewahrer (einmal) und jeder Sieg über Nimmersatt. Vega schmiedet daraus in der Sternwarte der Akademie
    an der Kosmischen Esse die Sternenwirker-Rüstung (Seltenheit Kosmisch). Dafür muss man das Sternbild zusammendrehen: drei Sternringe so
    drehen, dass ihre Sterne genau auf den Linien des Sternbilds liegen.
-   Setbonus: je Teil +10 % Schaden, mit allen vier ruft jeder kritische Treffer eine Sternschnuppe, die alles in der Nähe trifft. */
+   Setbonus: je Teil +6 % Schaden, mit allen vier ruft jeder kritische Treffer eine Sternschnuppe, die alles in der Nähe trifft. */
 {const _ff=freshFlags;freshFlags=function(){return Object.assign(_ff(),{skKern:0,skRiss:0,skEl:{}});};F=freshFlags();}
 Object.assign(NPC_MDL,{vega_in:'npc_gelehrt'});
 /* ---------- Skalierung ---------- */
@@ -15,7 +15,8 @@ function koScale(e,mul){if(KO.scaled.has(e))return;KO.scaled.add(e);const pd=Mat
 const RISS_N=RISSE.map(r=>r.n);
 function koTick(dt){if(activeBoss&&activeBoss.hp>0){if(activeBoss.kind==='nimm')koScale(activeBoss,340);else if(RISS_N.includes(activeBoss.name))koScale(activeBoss,70);}
   if(SK.on)koBlackHole(dt);}
-{const _h=hurt;hurt=function(n){if(SK.on&&state==='play')n=Math.max(n,Math.ceil(player.maxHp*n*.055));_h(n);};}
+/* Treffer im Himmelsschlund kosten einen festen, gedeckelten Anteil der Herzen (höchstens 12 %), nie mehr den rohen Wert: kein Wegklatschen mehr */
+{const _h=hurt;hurt=function(n){if(SK.on&&state==='play')n=Math.max(1,Math.ceil(player.maxHp*Math.min(.12,n*.035)))/(1+player.lv*.035);/* 16-kampf rechnet die Stufe wieder drauf: am Ende bleibt genau der Anteil */_h(n);};}
 /* ---------- Schwarzes Loch (Nimmersatt, letztes Drittel) ---------- */
 function koBlackHole(dt){const e=SK.list&&SK.list.find(x=>x.kind==='nimm'&&x.hp>0);if(!e||e.hp>e.max*.3){if(KO.bh)koBhEnd();return;}
   if(!KO.bh){KO.cd=(KO.cd===undefined?4:KO.cd)-dt;if(KO.cd>0)return;KO.cd=12;const g=new THREE.Group();scene.add(g);const core=P(G.sph,basic(0x000000),g,0,0,0,1);const halo=glow(0x9a6aff,10);g.add(halo);
@@ -52,7 +53,8 @@ irRoom({id:'sternwarte',name:'Sternwarte der Akademie',w:18,d:18,h:12,fog:'#0a0a
   tick:(R_,dt)=>{const E=R_.esse;if(!E)return;E.rings.forEach((r,k)=>{r.rotation.x+=dt*(.3+k*.2);r.rotation.y+=dt*(.2+k*.15);});E.core.scale.setScalar(3.5+Math.sin(time*3)*.4);}});
 irDoor('sternwarte','Sternwarte betreten',()=>irDoorAt(140,-140,Math.atan2(-140,140),1,11.8),()=>irDoorAt(140,-140,Math.atan2(-140,140),1,13.6));
 const KO_SET={robe:'Mantel der Sternenwirker',hut:'Krone der Sternenwirker',stab:'Stab der Sternenwirker',amu:'Herz der Sternenwirker'};
-function kosmItem(slot){const it=makeItem(13,6,slot);it.name=KO_SET[slot];it.set='stern';it.lvl=13;it.val=45000;it.id=RPG.uid++;return it;}
+const KO_ST={robe:{def:44,hp:21,regen:60,krit:8},hut:{hp:15,def:12,krit:12,mp:18},stab:{dmg:80,krit:20,hp:8,regen:40},amu:{mp:38,regen:75,dmg:10,gold:30}};
+function kosmItem(slot){const it=makeItem(13,6,slot);it.st=Object.assign({},KO_ST[slot]);it.name=KO_SET[slot];it.set='stern';it.lvl=13;it.val=45000;it.id=RPG.uid++;return it;}
 function talkVegaIn(){const n=N4.ve;
   if((F.c4|0)<5){dialog(say(n,'Hier oben zähle ich die Sterne. Gerade werden es weniger. Ich zähle trotzdem weiter, aus Trotz.'));return;}
   const left=Object.keys(KO_SET).filter(s=>!F.skEl[s]);
@@ -85,7 +87,7 @@ function koPuzzle(slot){state='menu';let el=$('koPz');if(!el){el=document.create
   function key(e){if(el.hidden)return;if(/Digit[123]/.test(e.code)){sel=+e.code.slice(5)-1;draw();}else if(e.code==='ArrowLeft')rot(sel,-1);else if(e.code==='ArrowRight')rot(sel,1);else if(e.code==='Escape')finish(false);e.stopPropagation();e.preventDefault();}
   addEventListener('keydown',key,true);draw();KO.pz={sh,rot};}
 /* ---------- Setbonus Sternenwirker ---------- */
-{const _hm=hitMul;hitMul=function(e){return _hm(e)*(1+.1*setCount('stern'));};}
+{const _hm=hitMul;hitMul=function(e){return _hm(e)*(1+.06*setCount('stern'));};}
 const KO_FALL=[];let koGuard=false;
 {const _oh=onHit;onHit=function(e,v,crit){_oh(e,v,crit);if(crit&&!koGuard&&setCount('stern')>=4&&e.type!=='static'){const p=e.g.position,s=new THREE.Group();s.add(glow(0xfff0b0,4));s.add(glow(0x9af0ff,2));s.position.set(p.x+6,p.y+26,p.z-4);world.add(s);KO_FALL.push({s,x:p.x,z:p.z,y:p.y,t:0});}};}
 function koFallTick(dt){for(let i=KO_FALL.length-1;i>=0;i--){const f=KO_FALL[i];f.t+=dt;const k=Math.min(1,f.t/.55);f.s.position.set(f.x+6*(1-k),f.y+26*(1-k)+.5,f.z-4*(1-k));if(Math.random()<.8)burst(f.s.position.clone(),0x9af0ff);
@@ -97,3 +99,43 @@ function koFallTick(dt){for(let i=KO_FALL.length-1;i>=0;i--){const f=KO_FALL[i];
 {const _qt=questTargets;questTargets=function(){const tq=trackedQ();if(tq&&tq.t==='Die Sternenwirker-Rüstung'){const d=irDoorAt(140,-140,Math.atan2(-140,140),1,11.8);return F.skKern?[[d.x,d.z]]:[[STAIR.x,STAIR.z]];}return _qt();};}
 {const _mf=markFor;markFor=function(id){if(id==='vega_in'&&(F.c4|0)>=5&&(F.skKern||!F.skVi))return F.skVi?'?':'!';return _mf(id);};}
 ANIM.kosmos=dt=>{if(state!=='play')return;koTick(dt);koFallTick(dt);};
+
+/* ===== v3.2: Nimmersatt kämpft dynamisch statt hart zuzuschlagen =====
+   Sternenpanzer: wer ihn zu schnell hintereinander trifft, prallt ab. Der Panzer zerbricht danach und er taumelt (Konterfenster).
+   Rückstoß und Sternensprung: wer zu lange direkt vor ihm steht, wird weggestoßen und er springt an eine andere Stelle.
+   Sternenschmaus (ab Phase 2): er zieht einen seiner Diener heran. Erschlägst du ihn vorher, ist Nimmersatt verwirrt, sonst heilt er sich.
+   Er kreist um dich statt stur geradeaus zu laufen. */
+const NZ={msg:{}};
+function nzSay(k,t){if(NZ.msg[k])return;NZ.msg[k]=1;toast(t);}
+function nzShell(e){if(e.dx.shell)return e.dx.shell;const m=new THREE.Mesh(G.sph,new THREE.MeshBasicMaterial({color:0x9af0ff,transparent:true,opacity:.28,blending:THREE.AdditiveBlending,depthWrite:false}));
+  m.scale.setScalar(7.5);m.visible=false;e.N.body.add(m);e.dx.shell=m;return m;}
+function nzRing(e,n,sp,col){const p=e.g.position,from=p.clone().setY(e.N.body.position.y);for(let k=0;k<n;k++){const a=k/n*TAU+time;enemyShot(from,new THREE.Vector3(Math.sin(a),0,Math.cos(a)).multiplyScalar(sp),col,1,0,2);}sfx('mshot');}
+{const _oh=onHit;onHit=function(e,v,crit){const r=_oh.apply(this,arguments);if(e&&e.kind==='nimm'&&e.dx)e.dx.hits.push(time);return r;};}
+{const _n=nimmAI;nimmAI=function(e,dt,d){const X=e.dx||(e.dx={hits:[],near:0,gcd:9,bcd:5,fcd:12,st:null,t:0,side:1,sideT:0});
+  X.gcd-=dt;X.bcd-=dt;X.fcd-=dt;const p=e.g.position,pp=player.pos,dist=Math.hypot(p.x-pp.x,p.z-pp.z),ph=e.phase||1,sh=nzShell(e);
+  if(X.st){X.t+=dt;faceTo(e,pp.x,pp.z);e.N.body.position.y+=(5.5+Math.sin(time*1.6)*.5-e.N.body.position.y)*Math.min(1,dt*4);
+    if(X.st==='guard'){sh.visible=true;sh.material.opacity=.22+Math.sin(time*9)*.08;e.N.crys.rotation.y+=dt*4;
+      if(X.t-X.k>=.9){X.k+=.9;nzRing(e,ph===3?10:8,8,0x9af0ff);}
+      if(X.t>3.2){X.st=null;e.shield=false;sh.visible=false;e.stun=2.2;X.gcd=13-ph*2;flash('#9af0ff',.25);burst(p.clone().setY(e.N.body.position.y),0x9af0ff);sfx('break');
+        toast('Der Sternenpanzer zerbricht. Nimmersatt taumelt, jetzt zuschlagen!');}}
+    else if(X.st==='nova'){if(X.t>.95&&!X.k){X.k=1;CB.shake=Math.max(CB.shake,.5);sfx('roar');const dx=pp.x-p.x,dz=pp.z-p.z,l=Math.hypot(dx,dz)||1;if(l<8.5){X.kb={x:dx/l,z:dz/l,t:.35};}
+        burst(p.clone().setY(2),0xc070ff);}
+      if(X.kb&&X.kb.t>0){X.kb.t-=dt;pp.x+=X.kb.x*26*dt;pp.z+=X.kb.z*26*dt;constrain(pp);}
+      if(X.t>1.35){burst(p.clone().setY(e.N.body.position.y),0x9a6aff);const a=R(0,TAU),r=R(14,19);p.x=pp.x+Math.sin(a)*r;p.z=pp.z+Math.cos(a)*r;constrain(p);p.y=0;burst(p.clone().setY(5),0x9a6aff);
+        sfx('zap');if(ph>=2)nzRing(e,ph===3?12:8,7,0xbfa0ff);X.st=null;X.kb=null;X.bcd=8-ph;e.cd=Math.max(e.cd,1.2);}}
+    else if(X.st==='feast'){const w=X.prey;const mouth=p.clone().setY(0);
+      if(!w||w.hp<=0||!w.g.parent){X.st=null;e.stun=2;X.fcd=16;toast('Du hast ihm die Mahlzeit weggeschnappt! Nimmersatt ist verwirrt.');sfx('crit');return;}
+      const wp=w.g.position,dx=mouth.x-wp.x,dz=mouth.z-wp.z,l=Math.hypot(dx,dz);if(l>3){wp.x+=dx/l*Math.min(l,5.5*dt);wp.z+=dz/l*Math.min(l,5.5*dt);}
+      if(Math.random()<dt*12)burst(wp.clone().setY(2),0xffd0ff);
+      if(X.t>2.6||l<=3){w.hp=0;world.remove(w.g);const hl=Math.round(e.max*.04);e.hp=Math.min(e.max,e.hp+hl);burst(p.clone().setY(e.N.body.position.y),0x7aff9a);sfx('roar');
+        toast('Nimmersatt frisst seinen Diener und heilt sich!');X.st=null;X.fcd=18;}}
+    return;}
+  if(dist<8)X.near+=dt;else X.near=Math.max(0,X.near-dt*.5);
+  if(e.st==='idle'&&!(e.stun>0)){X.hits=X.hits.filter(t=>time-t<3);
+    if(X.hits.length>=(ph===3?5:6)&&X.gcd<=0){X.st='guard';X.t=0;X.k=0;X.hits=[];e.shield=true;sfx('clang');
+      nzSay('guard','Nimmersatt zieht seinen Sternenpanzer hoch! Treffer prallen ab. Weich den Splittern aus, gleich zerbricht er.');return;}
+    if(X.near>2.4&&X.bcd<=0){X.st='nova';X.t=0;X.k=0;X.near=0;skMark(p.x,p.z,8.5,.95,{dmg:2});nzSay('nova','Nimmersatt bläht sich auf! Raus aus dem Kreis, sonst stößt er dich weg.');return;}
+    if(ph>=2&&X.fcd<=0){const w=(SK.list||[]).find(x=>x.hp>0&&x.summon&&x.g.parent);if(w){X.st='feast';X.t=0;X.prey=w;nzSay('feast','Nimmersatt zieht einen Diener zu sich! Erschlag ihn, bevor er gefressen wird.');return;}}}
+  _n(e,dt,d);
+  if(e.st==='idle'&&!(e.stun>0)&&dist<22){X.sideT-=dt;if(X.sideT<=0){X.sideT=R(2.5,4.5);X.side=Math.random()<.5?-1:1;}const l=dist||1;
+    p.x+=-(pp.z-p.z)/l*X.side*(ph===3?3.2:2.4)*dt;p.z+=(pp.x-p.x)/l*X.side*(ph===3?3.2:2.4)*dt;constrain(p);p.y=0;}};}

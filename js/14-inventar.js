@@ -56,7 +56,7 @@ const findInv=id=>RPG.inv.find(x=>x.id===id);
 function selItem(s){if(!s)return null;if(s.k==='pot')return player.pots>0?{pot:true,slot:'pot'}:null;if(s.k==='eq')return RPG.eq[s.slot]||null;return findInv(s.id)||null;}
 function el(t,c,txt){const e=document.createElement(t);if(c)e.className=c;if(txt!==undefined)e.textContent=txt;return e;}
 function itemEl(it,w,h,src){const d=el('div','sk-it'+(it.pot?' pot':''));d.style.setProperty('--rc',it.pot?'#ff4a6a':RAR[it.r].c);d.style.width=`calc(var(--cell)*${w})`;d.style.height=`calc(var(--cell)*${h})`;
-  const im=new Image();im.src=itemIcon(it.slot,it.r|0,it.kind);im.alt='';im.draggable=false;d.appendChild(im);if(it.pot)d.appendChild(el('b','cnt','×'+player.pots));else if(it.r>=2)d.appendChild(el('i','rar'));
+  const im=new Image();im.src=itemIcon(it.slot,it.r|0,typeof itemLook==='function'?itemLook(it):it.kind);im.alt='';im.draggable=false;d.appendChild(im);if(it.pot)d.appendChild(el('b','cnt','×'+player.pots));else if(it.r>=2)d.appendChild(el('i','rar'));
   d.title=it.pot?'Heiltrank':it.name;d.tabIndex=0;if(sameSrc(invSel,src))d.classList.add('sel');bindItem(d,it,src);return d;}
 function bindItem(d,it,src){
   d.addEventListener('pointerenter',()=>{if(invDrag)return;invHover=src;renderInfo();});d.addEventListener('pointerleave',()=>{if(sameSrc(invHover,src)){invHover=null;renderInfo();}});
@@ -83,9 +83,9 @@ const hex6=n=>'#'+n.toString(16).padStart(6,'0');
 renderInv=function(){const L=$('invL');L.textContent='';const wrap=el('div','sk-wrap');
   /* Ausrüstung */
   const eq=el('section','sk-col sk-eq');eq.appendChild(el('h3','',`${CL().ic} ${customName()||'Fennick'} · ${CL().n} · Stufe ${player.lv}`));
-  const doll=el('div','sk-doll');const POS={hut:[1.2,0],stab:[0,2.2],robe:[1.2,2.2],amu:[3.4,2.2]};
+  const doll=el('div','sk-doll');const POS={hut:[1.2,0],stab:[0,2.2],robe:[1.2,2.2],amu:[3.4,2.2],ohren:[3.4,.6],socken:[3.4,3.4]};
   for(const s of Object.keys(POS)){const[w,h]=ISZ[s],[x,y]=POS[s];const sl=el('div','sk-slot sk-drop');sl.dataset.drop='eq:'+s;sl.style.left=`calc(var(--cell)*${x})`;sl.style.top=`calc(var(--cell)*${y})`;sl.style.width=`calc(var(--cell)*${w})`;sl.style.height=`calc(var(--cell)*${h})`;
-    sl.appendChild(el('small','',{stab:'Waffe',hut:'Kopf',robe:'Körper',amu:'Amu'}[s]));const it=RPG.eq[s];if(it)sl.appendChild(itemEl(it,w,h,{k:'eq',slot:s}));doll.appendChild(sl);}
+    sl.appendChild(el('small','',{stab:'Waffe',hut:'Kopf',robe:'Körper',amu:'Amu',ohren:'Ohren',socken:'Socken'}[s]));const it=RPG.eq[s];if(it)sl.appendChild(itemEl(it,w,h,{k:'eq',slot:s}));doll.appendChild(sl);}
   eq.appendChild(doll);
   const sk=el('div','sk-skins');sk.appendChild(el('h4','','Garderobe'));const sr=el('div','row2');(SKINS[player.cls]||SKINS.magier).forEach((s,i)=>{const b=el('button','sk-skin'+(skinIdx()===i?' on':'')+(SKIN_LV[i]>player.lv?' lock':''));b.type='button';
     const sw=el('i');sw.style.background=hex6(s.robe);sw.style.boxShadow=`0 0 8px ${hex6(s.orb)}`;b.appendChild(sw);b.appendChild(el('span','',SKIN_LV[i]>player.lv?`🔒 Stufe ${SKIN_LV[i]}`:s.n));b.title=s.n;b.onclick=()=>{setSkin(i);renderInv();};sr.appendChild(b);});sk.appendChild(sr);eq.appendChild(sk);
@@ -103,7 +103,7 @@ renderInv=function(){const L=$('invL');L.textContent='';const wrap=el('div','sk-
   renderInfo();};
 function renderInfo(){const box=$('skInfo');if(!box)return;box.textContent='';const src=invHover||invSel,it=selItem(src);box.appendChild(el('h3','','Info'));
   if(!it){box.appendChild(el('p','sk-empty','Wähle einen Gegenstand aus oder fahre mit der Maus darüber.'));return;}
-  const pic=el('div','sk-pic');const im=new Image();im.src=itemIcon(it.slot,it.r|0,it.kind);im.alt='';pic.appendChild(im);box.appendChild(pic);
+  const pic=el('div','sk-pic');const im=new Image();im.src=itemIcon(it.slot,it.r|0,typeof itemLook==='function'?itemLook(it):it.kind);im.alt='';pic.appendChild(im);box.appendChild(pic);
   if(it.pot){box.appendChild(el('b','sk-name','Heiltrank'));box.appendChild(el('small','',`Verbrauchsgut · ${player.pots} Stück · je ${IWT.pot} kg`));box.appendChild(el('p','',`Heilt ${3+tal('quell')} Herzen. Taste H oder Doppelklick.`));
     if(!invHover||sameSrc(invHover,invSel)){const b=el('button','btn','Trinken');b.onclick=()=>{drinkPot();renderInv();};box.appendChild(b);}return;}
   const nm=el('b','sk-name',it.name);nm.style.color=RAR[it.r].c;box.appendChild(nm);box.appendChild(el('small','',`${RAR[it.r].n} · ${SLOTN[it.slot]} · Stufe ${it.lvl} · ${IWT[it.slot]} kg · ${it.val} Gold`));

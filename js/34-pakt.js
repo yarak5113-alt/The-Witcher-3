@@ -7,9 +7,9 @@
          · 4 die Paktglut in die Kapelle tragen · 5 Hilde schmiedet am Paktfeuer · 6 fertig (danach Kapitel 5)
    Paktglut tragen: am Glutstein auf dem Markt aufnehmen, drei Treffer, und sie erlischt. Wer stirbt, verliert sie.
    Elementar-Rüstung „Paktglut“ (Seltenheit Elementar, über Mythisch): Harnisch als Kapitelbelohnung; Krone, Klinge und Herz schmiedet Hilde aus
-   Glutherzen, die drei Glutwächter im verbrannten Viertel tragen. Setbonus: je Teil +8 % Schaden, mit allen vier setzen Treffer Gegner in Brand.
+   Glutherzen, die drei Glutwächter im verbrannten Viertel tragen. Setbonus: je Teil +5 % Schaden, mit allen vier setzen Treffer Gegner in Brand.
    Neue Seltenheiten: Elementar, Kosmisch, Göttlich (Göttlich gibt es noch nicht zu finden). */
-RAR.push({n:'Elementar',c:'#ff6a1a',h:0xff6a1a,a:5,m:5.5},{n:'Kosmisch',c:'#5af0ff',h:0x5af0ff,a:5,m:7.5},{n:'Göttlich',c:'#fff2a8',h:0xfff2a8,a:5,m:10});
+RAR.push({n:'Elementar',c:'#ff6a1a',h:0xff6a1a,a:5,m:4.6},{n:'Kosmisch',c:'#5af0ff',h:0x5af0ff,a:5,m:5.3},{n:'Göttlich',c:'#fff2a8',h:0xfff2a8,a:5,m:6});
 {const _ff=freshFlags;freshFlags=function(){return Object.assign(_ff(),{pk:0,agGh:0,agGw:0,agEl:{}});};F=freshFlags();}
 const N8={qu:'Bürgermeister Quirin',bd:'Vorsteher Brandolf Aschenbart',hi:'Schmiedin Hilde Rußhand'};
 /* Freischaltung der späteren Kapitel (ältere Spielstände behalten ihren Fortschritt) */
@@ -82,7 +82,9 @@ function paktFeuer(){if(F.pk>=5){dialog(say(N.fen,'Das Paktfeuer brennt. Es ist 
   dialog(say(N.fen,F.pk===4?'Die Schale ist kalt. Ich brauche die Paktglut vom Glutstein auf dem Markt.':'Eine große Schale aus schwarzem Stein. Kalt. Und sehr, sehr still.'));}
 /* ---------- Elementar-Rüstung der Paktglut ---------- */
 const EL_SET={robe:'Harnisch der Paktglut',hut:'Krone der Paktglut',stab:'Klinge der Paktglut',amu:'Herz der Paktglut'};
-function elemItem(slot){const it=makeItem(12,5,slot);it.name=EL_SET[slot];it.set='glut';it.lvl=12;it.val=30000;it.id=RPG.uid++;return it;}
+/* Feste Werte: etwa ein Viertel stärker als die mythische Beute des Glöckners, kein Jackpot */
+const EL_ST={robe:{def:36,hp:17,regen:50,krit:6},hut:{hp:12,def:10,krit:10,mp:14},stab:{dmg:64,krit:16,hp:6,regen:30},amu:{mp:30,regen:60,dmg:8,gold:25}};
+function elemItem(slot){const it=makeItem(12,5,slot);it.st=Object.assign({},EL_ST[slot]);it.name=EL_SET[slot];it.set='glut';it.lvl=12;it.val=30000;it.id=RPG.uid++;return it;}
 function setCount(k){let n=0;for(const s in RPG.eq){const it=RPG.eq[s];if(it&&it.set===k)n++;}return n;}
 function talkHildeEsse(){const n=N8.hi;
   if(F.pk===5){dialog([[n,'Halt still. Das Feuer muss dich kennenlernen.'],[N.nar,'Hilde hält ein Stück schwarzes Eisen in das Paktfeuer, bis es weiß glüht. Dann schlägt sie zu, zwölfmal, und bei jedem Schlag springt ein Funke auf Fennick über und bleibt hängen.'],
@@ -98,7 +100,7 @@ function talkHildeEsse(){const n=N8.hi;
   dialog(say(n,F.agGh?`Du hast ${F.agGh} Glutherz${F.agGh>1?'en':''}. Was soll ich draus machen?`:'Bring mir Glutherzen von den Glutwächtern. Ein Herz, ein Teil. Und 3000 Glutasche für die Kohle.'),()=>{if(F.agGh)agShopUI('Hilde am Paktfeuer','Danke, Hilde',()=>left.filter(s=>!F.agEl[s]).map(s=>({n:EL_SET[s],c:RAR[5].c,d:`Elementar · ${SLOTS[s].n} · Teil der Paktglut-Rüstung`,p:'1 Glutherz + 3000 Asche',
     ok:()=>F.agGh>0&&F.agA>=3000&&!F.agEl[s],buy:()=>{F.agGh--;F.agA-=3000;F.agEl[s]=1;addItem(elemItem(s));flash('#ff6a1a',.4);}})));});}
 /* Setbonus: Schaden je Teil, mit allen vier brennen getroffene Gegner */
-{const _hm=hitMul;hitMul=function(e){return _hm(e)*(1+.08*setCount('glut'));};}
+{const _hm=hitMul;hitMul=function(e){return _hm(e)*(1+.05*setCount('glut'));};}
 {const _oh=onHit;onHit=function(e,v,crit){_oh(e,v,crit);if(setCount('glut')>=4&&e.hp>0&&e.type!=='static'){if(!(e.burn>0))burst(e.g.position.clone().setY(e.g.position.y+(e.hitY||1)),0xff6a1a);e.burn=3;}};}
 function burnTick(dt){for(const e of enemies){if(!(e.burn>0)||e.hp<=0)continue;e.burn-=dt;e.bT=(e.bT||0)-dt;if(e.bT<=0){e.bT=.5;if(e.shield)continue;const v=Math.max(1,Math.round(totalDmg()*dmgMul()*.12));e.hp-=v;
   if(Math.random()<.6)burst(e.g.position.clone().setY(e.g.position.y+(e.hitY||1)*R(.5,1.4)),Math.random()<.5?0xff6a1a:0xffd060);if(e.hp<=0)killE(e);}}}
