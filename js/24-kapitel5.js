@@ -97,15 +97,15 @@ function talkWichtel(id){const pu=N5.pu;
 {const _to=talkOrlo;talkOrlo=function(){if(F.c5===2){dialog([[N2.or,'Ein Lidstein! Den hab ich seit meiner Lehrzeit nicht mehr gesehen. Damit hat man früher Berge schlafen gelegt, die zu neugierig wurden.'],
     [N2.or,'Am Fuß des Wachbergs steht ein altes Runentor. Es führt hinein, bis vor das Auge. Ich gehe vor und mache es auf.'],[N.fen,'Du kommst mit? Freiwillig?'],
     [N2.or,'Ich war sieben Jahre in einem Käfig, Fennick. Ich nehme jedes Abenteuer, das eine Tür hat.']],()=>{F.c5=3;toast('Hauptquest aktualisiert: Das Runentor');save();});return;}
-  if(F.c5===3){openGate();return;}
+  if(F.c5===3){openWachberg();return;}
   if(F.c5===4||F.c5===5){dialog(say(N2.or,F.c5===4?'Wenn das Auge die Lider schließt, prallt alles ab. Warte, bis es wieder guckt, dann zuschlagen. Und weich dem grünen Blick aus.':'Hörst du das Schnarchen? Gute Arbeit. Ich bleibe noch ein bisschen hier und lese die Runen.'));return;}
   _to();};}
-function openGate(){if(player.lv<AK_LV){dialog(say(N2.or,`Das Tor würde dich gleich wieder ausspucken. Im Berg wartet etwas, das sehr genau hinsieht. Komm mit Stufe ${AK_LV} wieder.`));toast(`Der Wachberg: ab Stufe ${AK_LV} (du bist Stufe ${player.lv})`);return;}
+function openWachberg(){if(player.lv<AK_LV){dialog(say(N2.or,`Das Tor würde dich gleich wieder ausspucken. Im Berg wartet etwas, das sehr genau hinsieht. Komm mit Stufe ${AK_LV} wieder.`));toast(`Der Wachberg: ab Stufe ${AK_LV} (du bist Stufe ${player.lv})`);return;}
   dialog([[N2.or,'Halt dich fest.'],[N.nar,'Orlo hebt den Stab. Eine Rune nach der anderen leuchtet auf, und in der Mitte des Rings dreht sich ein Wirbel aus Sternenstaub.'],
     [N2.or,'Wenn das Auge die Lider schließt, prallt jeder Hieb ab. Wenn es offen ist, hau zu. Und dann leg ihm den Lidstein auf.']],
     ()=>{F.c5=4;flash('#9ad8ff',.7);sfx('wake');toast('Hauptquest aktualisiert: Betritt den Wachberg');save();});}
 function useGate(){if(F.c5<3){dialog(say(N.fen,bergOpen()?'Ein Ring aus Runensteinen. Die Zeichen sind kalt. Ohne jemanden, der Runen lesen kann, rührt sich hier nichts.':'Ein alter Ring aus Runensteinen. Moos überall. Wer hat den hier hingestellt?'));return;}
-  if(F.c5===3){openGate();return;}enterAK();}
+  if(F.c5===3){openWachberg();return;}enterAK();}
 /* Orlo steht während des Kapitels am Runentor */
 function orloTick(){const o=npcs.orlo;if(!o)return;const at=F.c5>=3&&F.c5<=5;
   if(at&&!K5.orloHome){K5.orloHome=o.g.position.clone();const[x,z]=k5W(RTOR,-6,7);const y=H(x,z);o.g.position.set(x,isFinite(y)?y:0,z);o.g.rotation.y=RTOR.ry;}
