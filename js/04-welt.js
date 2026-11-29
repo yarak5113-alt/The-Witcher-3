@@ -198,7 +198,7 @@ function buildCanyon(){const dk=M('dk',()=>lam({map:T.dark(1,4)}));
   const um=wizardMesh(70,-750);um.rotation.y=PI;um.userData.mh=6.2;npc('umbrath','Meister Umbrath',um,()=>talkUmbrath(),4.5);
   WORLD.runes={};[['stern',-20,-742],['auge',10,-762],['mond',100,-744]].forEach(([s,x,z])=>{const g=new THREE.Group();g.position.set(x,H(x,z),z);g.rotation.y=Math.atan2(-x,-700-z);world.add(g);
     const mat=lam({map:runeTex(s),emissive:0x000000});P(G.box,mat,g,0,1.8,0,1.6,3.6,.8);const gl=glow(0x5ff3ff,4);gl.position.y=2;gl.visible=F.br>=2;g.add(gl);if(F.br>=2)mat.emissive.setHex(0x30a0ff);
-    WORLD.runes[s]={mat,gl};inter.push({x,z,r:3,label:'Rune berühren',fn:()=>rune(s),once:()=>F.br>=2});props.push({x,z,r:1});});}
+    WORLD.runes[s]={mat,gl};inter.push({x,z,r:3,label:'Rune berühren: '+({stern:'Stern',auge:'Auge',mond:'Mond'}[s]),fn:()=>rune(s),once:()=>F.br>=2});props.push({x,z,r:1});});}
 
 /* ---------- Sternenschloss (hinter der Schlucht) ---------- */
 function buildStarCastle(){const gz=-1290;

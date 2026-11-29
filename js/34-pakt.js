@@ -118,13 +118,13 @@ PICK.glutherz=()=>{F.agGh=(F.agGh|0)+1;flash('#ff6a1a',.4);sfx('chime');agBanner
 {const _ar=agRespawn;agRespawn=function(all){_ar(all);PK.gw=[];gwSpawn();};}
 /* ---------- Questbuch, Ziele, Marker ---------- */
 function pkObj(){switch(F.pk){case 1:return'Bürgermeister Quirin lässt dich ins Rathaus von Butterbühl bitten.';
-  case 2:return player.lv<AG_LV?`Reise nach Aschwend, nördlich der Schlucht. Der Schleier lässt dich ab Stufe ${AG_LV} durch (du bist Stufe ${player.lv}).`:'Reise nach Aschwend, nördlich der Schlucht, und sprich mit Vorsteher Brandolf in seinem Haus am Glutmarkt.';
+  case 2:if((F.br|0)<2)return'Der Weg nach Aschwend führt über die Lichtbrücke nördlich der Leuchtschlucht. Sie schläft noch: Berühre am Abgrund die Runensteine Mond, Auge und Stern in dieser Reihenfolge (Umbrath steht daneben).';return player.lv<AG_LV?`Reise nach Aschwend, nördlich der Schlucht. Der Schleier lässt dich ab Stufe ${AG_LV} durch (du bist Stufe ${player.lv}).`:'Reise nach Aschwend, nördlich der Schlucht, und sprich mit Vorsteher Brandolf in seinem Haus am Glutmarkt.';
   case 3:{const n=((F.agLit|0)&1?1:0)+((F.agLit|0)&2?1:0);return`Entzünde beide Glutsteine (${n}/2) und bring den Glöckner zum Schweigen (${F.agB?1:0}/1). Dann zurück zu Brandolf.`;}
   case 4:return PK.carry?`Trag die Paktglut in die Kapelle und entzünde das Paktfeuer (Glut ${PK.carry.hp}/3).`:'Nimm die Paktglut am Glutstein auf dem Markt und trag sie in die Kapelle.';
   case 5:return'Sprich mit Hilde am Paktfeuer in der Kapelle.';}return'Das Paktfeuer brennt wieder.';}
 {const _ql=questList;questList=function(){const q=_ql();if(F.pk>=1)q.splice(1,0,{t:'Der Pakt von Aschwend',tag:'Hauptquest · Kapitel 4',done:F.pk>=6,d:pkObj()});
   if(F.pk>=6&&Object.keys(F.agEl).length<4)q.push({t:'Die vier Gluten',tag:'Nebenquest · Aschwend',done:false,d:`Besiege die Glutwächter im verbrannten Viertel (${[0,1,2].filter(i=>F.agGw&(1<<i)).length}/3) und lass Hilde aus den Glutherzen die Paktglut-Rüstung schmieden (${Object.keys(F.agEl).length}/4 Teile).`});return q;};}
-function pkTargets(){const rat=irDoorAt(-61,-61,Math.atan2(61,61),1.4,6.6);const door=(lx,lz)=>agW(lx,lz);
+function pkTargets(){if((F.pk|0)===2&&(F.br|0)<2)return[[10,-755]];const rat=irDoorAt(-61,-61,Math.atan2(61,61),1.4,6.6);const door=(lx,lz)=>agW(lx,lz);
   switch(F.pk){case 1:return[[rat.x,rat.z]];case 2:return inAsh()||IR.on?[door(-25.6,58)]:[[VC.x,VC.z+VR+6]];
     case 3:{const t=[];if(!((F.agLit|0)&1))t.push(door(0,62));if(!((F.agLit|0)&2))t.push(door(-8,4));if(!F.agB)t.push(door(0,-46));if(!t.length)t.push(door(-25.6,58));return t;}
     case 4:return PK.carry?[door(0,-54.6)]:[door(1.5,62)];case 5:return[door(0,-54.6)];}return[];}

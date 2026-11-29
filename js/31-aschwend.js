@@ -20,7 +20,7 @@ const agPD=()=>Math.max(1,(player.dmg+tal('brand'))*dmgMul());
 /* ---------- Bau ---------- */
 function agPlace(name,lx,lz,ry,fb,col,sc){sc=sc||1;const[x,z]=agW(lx,lz),y=Hm(x,z),g=new THREE.Group();g.position.set(x,(isFinite(y)?y:0)-.35,z);g.rotation.y=ry||0;g.scale.setScalar(sc);world.add(g);
   let f=null;if(fb)f=fb(g);withMdl(name,m=>{if(!g.parent)return;if(f)f.visible=false;g.add(m.clone(true));});if(col)for(const[a0,b0,r0]of col){const a=a0*sc,b=b0*sc,r=r0*sc,s=Math.sin(ry||0),c=Math.cos(ry||0);props.push({x:x+a*c+b*s,z:z-a*s+b*c,r});}return g;}
-function buildAsh(){ASH.stones=[];const X=VC.x,Z=VC.z;k5Clear(X,Z,VR+6);
+function buildAschwend(){ASH.stones=[];const X=VC.x,Z=VC.z;k5Clear(X,Z,VR+6);
   /* Aschenboden, folgt dem Gelände */
   {const geo=new THREE.RingGeometry(.01,VR+5,72,40);geo.rotateX(-PI/2);const p=geo.attributes.position;
     for(let i=0;i<p.count;i++){const x=X+p.getX(i),z=Z+p.getZ(i),h=Hm(x,z);p.setY(i,(isFinite(h)?h:0)+.12);p.setX(i,x);p.setZ(i,z);}geo.computeVertexNormals();
@@ -65,7 +65,7 @@ function buildAsh(){ASH.stones=[];const X=VC.x,Z=VC.z;k5Clear(X,Z,VR+6);
   agFolk();
   /* Gras und Blumen im Dorf entfernen */
   ASH.ng=true;}
-{const _ba=buildAll;buildAll=function(...a){ASH.ng=false;const r=_ba(...a);buildAsh();grassC={x:1e9,z:1e9};return r;};}
+{const _ba=buildAll;buildAll=function(...a){ASH.ng=false;const r=_ba(...a);buildAschwend();grassC={x:1e9,z:1e9};return r;};}
 {const _cb=cityBlocked;cityBlocked=function(x,z){if(ASH.ng&&Math.hypot(x-VC.x,z-VC.z)<VR+4)return true;return _cb(x,z);};}
 MAP_POI.push(['Aschwend',VC.x,VC.z,'danger']);
 /* Stimmung: grauer Himmel, Nebel, fallende Asche */
