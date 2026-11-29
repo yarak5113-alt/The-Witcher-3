@@ -1,8 +1,8 @@
 /* Der Fluch der Sonnenfratze — 30-titan.js. Alle Dateien teilen sich den globalen Gültigkeitsbereich und werden in der Reihenfolge aus index.html geladen. */
-/* ===================== KAPITEL 6: DER TITAN HINTER DEM BERG =====================
+/* ===================== KAPITEL 7: DER TITAN HINTER DEM BERG =====================
    Das Auge im Wachberg war nie das Auge des Bergs: Es war das Auge des Titanen Grauwacht, der seit hundert Jahren unter dem Fels liegt und durch den Berg
    in die Welt geschaut hat. Kaum ist es eingeschläfert, reißt er es aus dem Fels und steht auf.
-   Wichtelschenke (Ende von Kapitel 5) → der Titan erhebt sich hinter dem Berg, das Auge fehlt im Berg → Orlo am Runentor schießt Fennick in den Himmel
+   Wichtelschenke (Ende von Kapitel 6) → der Titan erhebt sich hinter dem Berg, das Auge fehlt im Berg → Orlo am Runentor schießt Fennick in den Himmel
    → Kampf auf einer Wolkeninsel über den Wolken (abseits der Karte bei x≈5200) → zurück zum Runentor.
    F.c6: 0 offen · 1 Titan erwacht, zu Orlo · 2 besiegt
    Kampf in drei Phasen. Lebenspunkte und Schaden richten sich nach dem Spieler (wie in Aschwend), damit gute Ausrüstung ihn nicht zum Spaziergang macht.
@@ -54,7 +54,7 @@ function titanRise(){if(F.c6)return;F.c6=1;TI.owK=0;owTitan();save();sfx('rumble
     [N6.ti,'Jetzt sehe ich wieder. Und was ich sehe, trage ich ab. Stein für Stein. Stern für Stern.'],
     [N2.or,'(Eine Rune leuchtet vor Fennick in der Luft, und Orlos Stimme kommt heraus.) Fennick! Komm sofort zum Runentor! Am Boden kommst du nicht an ihn heran. Ich schieße dich hoch!'],
     [N.fen,'Schießen? Was heißt hier schießen?']],()=>{toast('Neue Hauptquest: Der Titan hinter dem Berg');updHUD();save();});}
-/* Ende von Kapitel 5 führt direkt hierher; alte Spielstände starten das Erwachen beim nächsten Gespräch mit Pumpernickel */
+/* Ende von Kapitel 6 führt direkt hierher; alte Spielstände starten das Erwachen beim nächsten Gespräch mit Pumpernickel */
 {const _tw=talkWichtel;talkWichtel=function(id){if(id==='pumpernickel'&&F.c5>=6&&!F.c6){titanRise();return;}_tw(id);};}
 /* Orlo wartet am Runentor und schießt Fennick hoch */
 {const _ot=orloTick;orloTick=function(){if(F.c6===1&&F.c5>=6){const o=npcs.orlo;if(!o)return;if(!K5.orloHome){K5.orloHome=o.g.position.clone();const[x,z]=k5W(RTOR,-6,7);const y=H(x,z);o.g.position.set(x,isFinite(y)?y:0,z);o.g.rotation.y=RTOR.ry;}return;}_ot();};}
@@ -212,7 +212,7 @@ function tiVictory(b){TI.dead=.001;F.tiK=(F.tiK|0)+1;const first=F.c6===1;flash(
     [N.nar,'Das grüne Auge schließt sich. Der Titan kippt nach hinten, langsam, so langsam, als hätte die Welt Zeit für ihn, und versinkt im Wolkenmeer. Aus seiner Brust steigt ein Stern auf und fliegt davon, hinauf zu den anderen.'],
     [N2.or,'Ein Stern. Tausend Jahre hat er ihn in der Brust getragen. Sieh nur, wie er fliegt …'],[N2.or,'… und sieh dir den Himmel an, Fennick. Da oben fehlen welche. Viele. Geh zu Vega in die Sternenakademie, wenn wir unten sind.'],[N.fen,'Kann ich jetzt runter? Mir ist ein bisschen schlecht.'],
     [N2.or,'In der Mitte der Insel. Ich fange dich auf. Wahrscheinlich.']]:[[N.nar,'Der Titan sinkt wieder in die Wolken. Er schnarcht schon, bevor er ganz unten ist.']],()=>save()),1600);}
-function tiEpilog(){F.c6=2;grant(6000,3000,'Kapitel 6 abgeschlossen: Der Titan hinter dem Berg');updHUD();
+function tiEpilog(){F.c6=2;grant(6000,3000,'Kapitel 7 abgeschlossen: Der Titan hinter dem Berg');updHUD();
   setTimeout(()=>{if(typeof questBanner==='function')questBanner('Neue Hauptquest','Der Sternenfresser');dialog([[N.nar,'Grauwacht schläft unter den Wolken, das grüne Auge fest geschlossen. Über dem Wachberg leuchtet für eine Nacht ein neuer Stern.'],[N.nar,'In der nächsten Nacht ist er verschwunden. Und mit ihm drei andere.']],()=>{toast('Neue Hauptquest: Der Sternenfresser');save();});},2500);}
 function tiDeadTick(dt){if(!TI.dead||!TI.tg)return;TI.dead+=dt;const k=Math.min(1,TI.dead/10);TI.tg.position.y=TY-160*k*k;TI.tg.rotation.x=-.45*k;TI.tg.rotation.z=.15*k;tiLids(TI.N,Math.min(1,TI.dead/2));
   if(TI.coreGl)TI.coreGl.scale.setScalar(14+TI.dead*6);if(TI.dead<10&&Math.random()<dt*10)burst(new THREE.Vector3(TI.X+R(-50,50),R(-20,40),TZ+R(-15,15)),Math.random()<.5?0xffffff:0xbff0ff);
@@ -226,7 +226,7 @@ function skyTick(dt){tiFly(dt);if(!TI.on){if(player.pos.x>5000&&player.pos.x<600
     if(TI.intro>=6){TI.blink=Math.max(0,(TI.blink||0)-dt);tiLids(TI.N,TI.blink>0?Math.min(1,TI.blink):(time%6)<.15?1:0);}}}
 /* ---------- Questbuch, Marker, Kompass ---------- */
 function c6Obj(){if(F.c6===1)return player.lv<TI_LV?`Werde stark genug für den Titanen (Stufe ${player.lv}/${TI_LV}), dann geh zu Orlo am Runentor.`:'Geh zu Meister Orlo am Runentor. Er schießt dich in den Himmel, zum Titanen.';return'Grauwacht schläft unter den Wolken.';}
-{const _ql=questList;questList=function(){const q=_ql();if(F.c6>=1)q.splice(1,0,{t:'Der Titan hinter dem Berg',tag:'Hauptquest · Kapitel 6',done:F.c6>=2,d:c6Obj()});return q;};}
+{const _ql=questList;questList=function(){const q=_ql();if(F.c6>=1)q.splice(1,0,{t:'Der Titan hinter dem Berg',tag:'Hauptquest · Kapitel 7',done:F.c6>=2,d:c6Obj()});return q;};}
 {const _mf=markFor;markFor=function(id){if(id==='orlo'&&F.c6===1)return'!';return _mf(id);};}
 {const _qt=questTargets;questTargets=function(){const tq=trackedQ(),t6=F.c6===1?[[RTOR.x,RTOR.z]]:[];if(tq&&tq.t==='Der Titan hinter dem Berg')return t6;const t=_qt();if(!tq)t.push(...t6);return t;};}
 ANIM.titan=dt=>{owTick(dt);tiIntro(dt);if(TI.on)tiFx(dt);if(state!=='play'){if(TI.on&&TI.N&&TI.f&&!TI.dead){tiFist('L',dt);tiFist('R',dt);}if(TI.dead)tiDeadTick(dt);return;}skyTick(dt);};

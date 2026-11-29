@@ -1,6 +1,6 @@
 /* Der Fluch der Sonnenfratze — 34-pakt.js. Alle Dateien teilen sich den globalen Gültigkeitsbereich und werden in der Reihenfolge aus index.html geladen. */
 /* ===================== KAPITEL 4: DER PAKT VON ASCHWEND · ELEMENTAR-RÜSTUNG =====================
-   Kapitelfolge: 1 Träume der Sonne · 2 Lange Nacht · 3 Glutkönigin · 4 Pakt von Aschwend · 5 Auge im Berg · 6 Titan · 7 Sternenfresser.
+   Kapitelfolge: 1 Träume der Sonne · 2 Lange Nacht · 3 Glutkönigin · 4 Pakt von Aschwend · 5 Leviathan · 6 Auge im Berg · 7 Titan · 8 Sternenfresser · 9 Unding · 10 Olymp · 11 Sonnenfratze.
    Butterbühl und Aschwend haben einen uralten Pakt, den Bund der Glut: Aschwend hütet das Paktfeuer in der Kapelle, und jede Nacht läutet
    die Glocke den Wachberg in den Schlaf. Butterbühl schickt Hilfe, wenn Aschwend ruft. Aschwend ist verbrannt, das Feuer aus, die Glocke still.
    F.pk: 0 offen · 1 Quirin ruft (Rathaus) · 2 nach Aschwend zu Vorsteher Brandolf · 3 Glutsteine entzünden und Glöckner bezwingen
@@ -92,8 +92,7 @@ function talkHildeEsse(){const n=N8.hi;
       [n,'Es gibt noch drei Teile: Krone, Klinge und Herz. Dafür brauche ich Glutherzen. Drei Glutwächter streifen durchs verbrannte Viertel, die tragen welche. Bring sie mir.']],
       ()=>{F.pk=6;F.agEl.robe=1;addItem(elemItem('robe'));flash('#ff6a1a',.6);sfx('levelup');
         grant(Math.round(xpNeed(player.lv)*1.2),3000,'Kapitel 4 abgeschlossen: Der Pakt von Aschwend');
-        setTimeout(()=>dialog([[N8.bd,'(ruft von der Tür) Fuchs! Das Feuer brennt, aber hör doch: Es ist still. Die Glocke läutet nicht. Und im Südwesten … die Wichtel sagen, der Wachberg hat ein Auge aufgemacht.'],
-          [N.fen,'Ein Berg. Mit einem Auge. Natürlich.']],()=>{if(typeof questBanner==='function')questBanner('Neue Hauptquest · Kapitel 5','Das Auge im Berg');toast('Neue Hauptquest: Das Auge im Berg');save();updHUD();}),1200);});return;}
+        setTimeout(()=>dialog([[N8.bd,'(ruft von der Tür) Fuchs! Das Feuer brennt. Aber eben kam ein Bote aus Krötenhafen, ganz im Osten am Krötensee. Klitschnass und weiß wie Kreide.'],[N8.bd,'Er sagt, im See ist etwas aufgetaucht, so lang wie ein Dorf. Es frisst Boote. Hafenmeisterin Gesine bittet um Hilfe.'],[N.fen,'Ein Seeungeheuer. Natürlich.']],()=>{if(typeof questBanner==='function')questBanner('Neue Hauptquest · Kapitel 5','Der Leviathan');toast('Neue Hauptquest: Der Leviathan');save();updHUD();}),1200);});return;}
   if(F.pk<5){dialog(say(n,'Die Kapelle ist kalt. Ohne Paktfeuer schmiede ich hier gar nichts.'));return;}
   const left=Object.keys(EL_SET).filter(s=>!F.agEl[s]);
   if(!left.length){dialog(say(n,'Alle vier Teile. Wenn du die zusammen trägst, brennt alles, was du triffst. Und jetzt raus, ich hab zu tun.'));return;}

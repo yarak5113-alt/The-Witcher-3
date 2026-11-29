@@ -26,7 +26,7 @@ function fbRoom(base){const path=base.replace(/\/+$/,'')+'/sonne/welt';const me=
     es.addEventListener('cancel',()=>es.close());}catch(e){}
   async function flush(){if(busy||!pending)return;busy=true;const body=JSON.stringify(pending);pending=null;try{await fetch(path+'/'+me+'.json',{method:'PUT',body});}catch(e){}busy=false;}
   addEventListener('pagehide',()=>{try{fetch(path+'/'+me+'.json',{method:'DELETE',keepalive:true});}catch(e){}});
-  return{fb:true,
+  return{fb:true,me,
     presence(obj){pending=Object.assign({},obj,{t:Date.now(),nm:myName()});if(now()-lastPut>=200){lastPut=now();flush();}return Promise.resolve();},
     peers(){const out=[],tn=now(),dn=Date.now();for(const id in tree){if(id===me)continue;const pr=tree[id];if(!pr||typeof pr!=='object')continue;const age=dn-(+pr.t||0);
       if(age>600000&&!swept[id]){swept[id]=1;fetch(path+'/'+id+'.json',{method:'DELETE'}).catch(()=>{});}

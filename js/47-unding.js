@@ -1,5 +1,5 @@
 /* Der Fluch der Sonnenfratze — 47-unding.js. Alle Dateien teilen sich den globalen Gültigkeitsbereich und werden in der Reihenfolge aus index.html geladen. */
-/* ===== Kapitel 8: Das Unding =====
+/* ===== Kapitel 9: Das Unding =====
    Nach dem Sternenfresser (ab Stufe 47): Wo Nimmersatt geplatzt ist, hat der Himmel ein Loch. Durch das Loch ist etwas gefallen, das es nicht geben dürfte.
    F.ud: 1 Wirrstellen untersuchen (F.udW.a/b/c) · 2 Riss offen · 3 Unding besiegt, zurück zu Vega · 4 Kapitel fertig.
    Jede Wirrstelle gibt ein Teil der Kosmischen Rüstung (Sternenwirker), das Unding das letzte. Wer schon Teile aus der Esse hat, bekommt Sternenkerne.
@@ -20,7 +20,7 @@ function udPiece(order){F.skEl=F.skEl||{};const s=order.find(k=>!F.skEl[k]);
 /* ---------- Kapitel-Fluss ---------- */
 function udObj(){switch(F.ud|0){case 1:{const w=udW();return`Untersuch die drei Wirrstellen: ${UDW.map(o=>(w[o.id]?'✓ ':'○ ')+o.n.replace('Wirrstelle ','')).join(', ')}.`;}
   case 2:return'Der Riss bei der Sternenakademie steht offen. Geh hindurch und stell dich dem Unding.';case 3:return'Erzähl Astronomin Vega an der Sternenakademie, was passiert ist.';}return'Das Unding ist fort. Der Riss ist zu.';}
-{const _ql=questList;questList=function(){const q=_ql();if((F.ud|0)>=1)q.splice(0,0,{t:'Das Unding',tag:'Hauptquest · Kapitel 8',done:(F.ud|0)>=4,d:udObj()});return q;};}
+{const _ql=questList;questList=function(){const q=_ql();if((F.ud|0)>=1)q.splice(0,0,{t:'Das Unding',tag:'Hauptquest · Kapitel 9',done:(F.ud|0)>=4,d:udObj()});return q;};}
 {const _qt=questTargets;questTargets=function(){const tq=trackedQ();if(tq&&tq.t==='Das Unding'){const c=F.ud|0;
     if(c===1)return UDW.filter(w=>!udW()[w.id]).map(w=>[w.x,w.z]);if(c===2)return[[UDR.x,UDR.z]];if(c===3&&npcs.vega)return[[npcs.vega.g.position.x,npcs.vega.g.position.z]];return[];}return _qt();};}
 {const _mf=markFor;markFor=function(id){if(id==='vega'&&(((F.c4|0)>=5&&player.lv>=UD_LV&&!(F.ud|0))||(F.ud|0)===3))return'!';return _mf(id);};}
@@ -30,19 +30,20 @@ ANIM.udHint=()=>{if(F.udT||state!=='play'||(F.c4|0)<5||player.lv<UD_LV||(F.ud|0)
     dialog([[n,'Fennick! Gut, dass du da bist. Guck mal durchs Fernrohr. Nein, nicht da. Da, wo Nimmersatt geplatzt ist.'],[N.fen,'Da ist … ein Loch? Mit karierten Rändern?'],
       [n,'Ein Riss im Himmel. Und durch den Riss ist etwas gefallen. Seitdem passieren komische Dinge. Bäume wachsen nach unten. Ein Schaf hat rückwärts gebellt.'],
       [n,'Ich habe drei Wirrstellen gefunden, wo die Welt sich verknotet. Untersuch sie. Und bring mir mit, was du findest. Am besten nicht lebendig.'],[N.fen,'Rückwärts gebellt?'],[n,'Frag nicht. Geh.']],
-      ()=>{F.ud=1;F.udW=F.udW||{};toast('Kapitel 8: Das Unding');if(typeof agBanner==='function')agBanner('KAPITEL 8','Das Unding','#d88aff',3.5);save();});return;}
+      ()=>{F.ud=1;F.udW=F.udW||{};udBuild();toast('Kapitel 9: Das Unding');if(typeof agBanner==='function')agBanner('KAPITEL 9','Das Unding','#d88aff',3.5);save();});return;}
   if(c===1){dialog(say(n,udObj()));return;}
   if(c===2){dialog(say(n,'Der Riss steht neben der Akademie offen. Es kichert darin. Ich mag das nicht.'));return;}
   if(c===3){dialog([[n,'Du lebst! Und der Riss … ist zu. Einfach zu. Wie ein Reißverschluss.'],[N.fen,'Es wollte Schach spielen. Ich war die Figur.'],
       [n,'Fennick, da ist noch etwas. Als das Unding zerplatzt ist, hat es ganz oben am Himmel geblitzt. Nicht bei den Sternen. Darüber.'],
       [n,'Die da oben haben dich gesehen. Die ganz oben. Die mit den Tempeln aus Wolken.'],[N.fen,'Die … Götter? Die gibt es?'],[n,'Bis eben dachte ich, die gibt es nur in Büchern. Bis eben dachte ich auch, Schafe bellen nicht.']],
-      ()=>{F.ud=4;grant(Math.round(xpNeed(player.lv)*2),8000,'Kapitel 8 abgeschlossen: Das Unding');if(typeof agBanner==='function')agBanner('KAPITEL 8 GESCHAFFT','Das Unding','#d88aff',3.5);save();
+      ()=>{F.ud=4;grant(Math.round(xpNeed(player.lv)*2),8000,'Kapitel 9 abgeschlossen: Das Unding');if(typeof agBanner==='function')agBanner('KAPITEL 9 GESCHAFFT','Das Unding','#d88aff',3.5);save();
         setTimeout(()=>toast('Auf dem Marktplatz landet jemand mit Flügeln an den Schuhen.'),4500);});return;}
   _tv();};}
 /* ---------- Wirrstellen in der Welt ---------- */
 function udCheck(){return tex('udChk',64,64,(g,w,h)=>{for(let y=0;y<8;y++)for(let x=0;x<8;x++){g.fillStyle=(x+y)%2?'#f0e8ff':'#2a1048';g.fillRect(x*8,y*8,8,8);}});}
 function udCheckMat(k){return M('udChkM'+k,()=>new THREE.MeshLambertMaterial({map:udCheck(),color:k?0xff9ae8:0xffffff,emissive:k?0x401030:0x201040}));}
-function udBuild(){for(const s of UD.spots)world.remove(s.g);UD.spots=[];if((F.c4|0)<5)return;
+function udBuild(){for(const s of UD.spots)world.remove(s.g);UD.spots=[];for(let i=MAP_POI.length-1;i>=0;i--)if(MAP_POI[i][4]==="ud")MAP_POI.splice(i,1);if((F.c4|0)<5)return;
+  if((F.ud|0)===1)for(const w of UDW)if(!udW()[w.id])MAP_POI.push([w.n,w.x,w.z,"danger","ud"]);
   for(const w of UDW){if(udW()[w.id])continue;const y=H(w.x,w.z),gy=isFinite(y)?y:0,g=new THREE.Group();g.position.set(w.x,gy,w.z);world.add(g);const cubes=[];
     for(let k=0;k<7;k++){const c=P(G.box,udCheckMat(k%2),g,R(-3,3),R(1,5),R(-3,3),R(.5,1.4),R(.5,1.4),R(.5,1.4));c.userData.v=R(.5,2);cubes.push(c);}
     const tr=P(G.cone,M('udTree',()=>lam({color:0x3a8a4a})),g,2.5,4.2,-1,1.4,3,1.4);tr.rotation.z=PI;P(G.cyl,M('udTrunk',()=>lam({color:0x6a4a2a})),g,2.5,6.3,-1,.25,1.4,.25);
@@ -73,7 +74,7 @@ function udRissBuild(){if(UD.riss){world.remove(UD.riss);UD.riss=null;}if((F.ud|
 {const _ba=buildAll;buildAll=function(...a){const r=_ba(...a);try{UD.spots=[];UD.riss=null;udBuild();}catch(e){console.error(e);}return r;};}
 ANIM.udWelt=dt=>{for(const s of UD.spots){if(!s.g.parent)continue;for(const c of s.cubes){c.rotation.x+=dt*c.userData.v;c.rotation.y+=dt*c.userData.v*.7;c.position.y+=Math.sin(time*2+c.userData.v*5)*dt*.6;}}
   if(UD.rissF){UD.rissF.rotation.z+=dt*.6;UD.rissF.rotation.y=Math.sin(time*.7)*.4;if(UD.rissC)UD.rissC.material.opacity=.8+Math.sin(time*5)*.12;}
-  if(UD.spot&&UD.mini.length&&UD.mini.every(e=>e.hp<=0)){const w=UD.spot;UD.spot=null;UD.mini=[];udW()[w.id]=1;const s=UD.spots.find(o=>o.w===w);if(s){world.remove(s.g);UD.spots.splice(UD.spots.indexOf(s),1);}
+  if(UD.spot&&UD.mini.length&&UD.mini.every(e=>e.hp<=0)){const w=UD.spot;UD.spot=null;UD.mini=[];udW()[w.id]=1;for(let i=MAP_POI.length-1;i>=0;i--)if(MAP_POI[i][4]==='ud'&&MAP_POI[i][0]===w.n)MAP_POI.splice(i,1);const s=UD.spots.find(o=>o.w===w);if(s){world.remove(s.g);UD.spots.splice(UD.spots.indexOf(s),1);}
     sfx('chime');udPiece(['hut','amu','stab']);toast(`${w.n} ist entknotet!`);
     if(udDone()&&(F.ud|0)===1){F.ud=2;setTimeout(()=>{toast('Alle drei Wirrstellen sind entknotet. Bei der Sternenakademie reißt der Himmel auf!');udRissBuild();},1600);}save();}
   for(const e of UD.mini)if(e.hp>0&&e.rings)e.rings.forEach((r,i)=>{r.rotation.x+=dt*(1+i);r.rotation.y+=dt*(1.5-i*.4);});};
@@ -156,4 +157,4 @@ function udWin(){for(const f of UD.fakes)if(f.hp>0){f.hp=0;world.remove(f.g);}UD
     dialog([[N9.ud,'OH. OH NEIN. ICH GEHE KAPUTT. DAS IST … EIGENTLICH GANZ SCHÖN.'],[N9.ud,'WEISST DU, WAS ICH GESEHEN HABE, ALS ICH DURCH DEN HIMMEL GEFALLEN BIN? GANZ OBEN, ÜBER DEN STERNEN? TEMPEL. AUS WOLKEN. UND JEMAND MIT EINEM BART, DER BLITZE HÄLT.'],
       [N9.ud,'DER HAT GEGUCKT. AUF DICH. SCHACH.'],[N.nar,'Das Unding zerfällt in tausend karierte Würfel, die nach oben fallen. Der Riss schließt sich mit einem Geräusch wie ein Reißverschluss.']],
       ()=>{udPiece(['robe','hut','amu','stab']);feed('+1 Sternenkern','#9af0ff');toast('Geh zurück zu Astronomin Vega.');save();});},1500);}
-MAP_POI.push(['Der Riss (Kapitel 8)',UDR.x,UDR.z,'danger']);
+MAP_POI.push(['Der Riss (Kapitel 9)',UDR.x,UDR.z,'danger']);

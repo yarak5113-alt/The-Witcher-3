@@ -1,5 +1,5 @@
 /* Der Fluch der Sonnenfratze — 24-kapitel5.js. Alle Dateien teilen sich den globalen Gültigkeitsbereich und werden in der Reihenfolge aus index.html geladen. */
-/* ===================== KAPITEL 5: DAS AUGE IM BERG =====================
+/* ===================== KAPITEL 6: DAS AUGE IM BERG =====================
    Seit die Sterne zurück sind, hat der Wachberg im Südwesten ein Auge geöffnet und starrt übers Land.
    Wichtelschenke „Zum Gezinkten Ass“ (Pumpernickel) → Laubriese im Pilzwald (Lidstein) → Meister Orlo → Runentor am Fuß des Bergs
    → Augenkammer im Berg (abseits der Karte bei x≈4600) → das Wachende Auge → zurück zu den Wichteln.
@@ -89,7 +89,7 @@ function talkWichtel(id){const pu=N5.pu;
     [N.fen,'Riese besiegen, Stein holen, Berg ins Bett bringen. Klingt nach einem ganz normalen Dienstag.']],()=>{F.c5=1;toast('Neue Hauptquest: Das Auge im Berg');save();});return;}
   if(F.c5===5){dialog([[pu,'Er schläft! Hörst du das? Er schnarcht! Das ist das schönste Geräusch seit hundert Jahren.'],[N5.ro,'Und jetzt guckt keiner mehr beim Kartenspielen.'],[N5.fi,'Klabaster, leg das Ass zurück.'],[N5.kl,'Welches Ass?'],
     [pu,'Für dich, Großer: das Schönste, was wir je aus dem Berg geholt haben. Und ein Platz an unserem Tisch, für immer.']],
-    ()=>{F.c5=6;addItem({id:RPG.uid++,slot:'amu',r:4,name:'Wichtelglimmer-Amulett',st:{mp:24,krit:18,gold:40,regen:50,hp:4},lvl:10,val:9000});grant(2500,1200,'Kapitel 5 abgeschlossen: Das Auge im Berg');
+    ()=>{F.c5=6;addItem({id:RPG.uid++,slot:'amu',r:4,name:'Wichtelglimmer-Amulett',st:{mp:24,krit:18,gold:40,regen:50,hp:4},lvl:10,val:9000});grant(2500,1200,'Kapitel 6 abgeschlossen: Das Auge im Berg');
       setTimeout(()=>titanRise(),2500);});return;}
   dialog(say(pu,F.c5===1?'Der Laubriese wohnt auf der Lichtung im Westen des Pilzwalds. Er sieht aus wie ein Busch, bis er aufsteht.'
     :F.c5===2?'Der Lidstein summt ja! Bring ihn zu Meister Orlo, der kennt sich mit Runen aus. Wir Wichtel nur mit Karten.'
@@ -187,7 +187,7 @@ function akVictory(b){F.auK=(F.auK|0)+1;const c=new THREE.Vector3(AK.x,1,-70);fo
 function c5Obj(){switch(F.c5){case 0:return'Im Südwesten hat ein Berg ein Auge geöffnet. Frag die Wichtel in der Schenke „Zum Gezinkten Ass“.';case 1:return'Besiege den Laubriesen auf der Lichtung im Westen des Pilzwalds und hol den Lidstein.';
   case 2:return'Bring den Lidstein zu Meister Orlo.';case 3:return player.lv<AK_LV?`Werde stark genug für den Wachberg (Stufe ${player.lv}/${AK_LV}).`:'Triff Orlo am Runentor am Fuß des Wachbergs.';
   case 4:return'Geh durch das Runentor in den Wachberg und bring das Wachende Auge zum Schlafen.';case 5:return'Erzähl Wichtelwirt Pumpernickel, dass der Berg schläft.';}return'Der Berg schläft.';}
-{const _ql=questList;questList=function(){const q=_ql();if(bergOpen())q.splice(1,0,{t:'Das Auge im Berg',tag:'Hauptquest · Kapitel 5',done:F.c5>=6,d:c5Obj()});return q;};}
+{const _ql=questList;questList=function(){const q=_ql();if(bergOpen())q.splice(1,0,{t:'Das Auge im Berg',tag:'Hauptquest · Kapitel 6',done:F.c5>=6,d:c5Obj()});return q;};}
 {const _mf=markFor;markFor=function(id){if(id==='pumpernickel'&&bergOpen()&&F.c5===0)return'!';if(id==='pumpernickel'&&F.c5===5)return'?';if(id==='orlo'&&F.c5===2)return'!';return _mf(id);};}
 function c5Targets(){const NP=id=>npcs[id]?[npcs[id].g.position.x,npcs[id].g.position.z]:null;switch(F.c5){case 0:return bergOpen()?[NP('pumpernickel')]:[];case 1:return[[LBP.x,LBP.z]];case 2:return[NP('orlo')];case 3:case 4:return[[RTOR.x,RTOR.z]];case 5:return[NP('pumpernickel')];}return[];}
 {const _qt=questTargets;questTargets=function(){const tq=trackedQ();if(tq&&tq.t==='Das Auge im Berg')return c5Targets().filter(Boolean);const t=_qt();if(!tq)t.push(...c5Targets().filter(Boolean));return t;};}

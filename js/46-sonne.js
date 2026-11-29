@@ -1,6 +1,6 @@
 /* Der Fluch der Sonnenfratze — 46-sonne.js. Alle Dateien teilen sich den globalen Gültigkeitsbereich und werden in der Reihenfolge aus index.html geladen. */
-/* ===== Kapitel 10: Die Sonnenfratze =====
-   Nach dem Olymp (Kapitel 9, ab Stufe 50): Eine Schattenmaske frisst sich in Sols Gesicht, die eigentliche Sonnenfratze.
+/* ===== Kapitel 11: Die Sonnenfratze =====
+   Nach dem Olymp (Kapitel 10, ab Stufe 50): Eine Schattenmaske frisst sich in Sols Gesicht, die eigentliche Sonnenfratze.
    F.c8: 1 Sol ruft · 2 in der Sonnenstadt Aurelia · 3 Prüfungen (F.so.glut/spiegel/licht) · 4 Thron offen · 5 besiegt · 6 Kapitel fertig.
    Räume: „sonnenstadt“ (Aurelia, Hub mit Tempel, Türmen, drei Prüfungsplätzen) und „sonnenthron“ (Endkampf, drei Phasen).
    Göttliche Rüstung des Morgenrots (Set 'morgen'): Harnisch als Belohnung, Krone/Stab/Herz schmiedet Sol aus 1 Sonnensplitter + 8 Albtraumsplittern.
@@ -24,7 +24,7 @@ const MORGEN={cd:0};
 function c8Obj(){switch(F.c8|0){case 1:return'Steig auf Sols Dach den Sonnenstrahl hinauf in die Sonnenstadt Aurelia.';case 2:return'Sprich in Aurelia mit Hüterin Aurora vor dem Sonnentempel.';
   case 3:{const s=so8();return`Besteh die drei Sonnenprüfungen: Glut ${s.glut?'✓':'○'}, Spiegel ${s.spiegel?'✓':'○'}, Licht ${s.licht?'✓':'○'}.`;}
   case 4:return'Der Weg zum Sonnenthron ist offen. Hinter dem Tempel wartet die Sonnenfratze.';case 5:return'Sprich mit Sol im Sonnenthron.';}return'Sol ist frei. Für immer Morgen.';}
-{const _ql=questList;questList=function(){const q=_ql();if((F.c8|0)>=1)q.splice(0,0,{t:'Die Sonnenfratze',tag:'Hauptquest · Kapitel 10',done:(F.c8|0)>=6,d:c8Obj()});
+{const _ql=questList;questList=function(){const q=_ql();if((F.c8|0)>=1)q.splice(0,0,{t:'Die Sonnenfratze',tag:'Hauptquest · Kapitel 11',done:(F.c8|0)>=6,d:c8Obj()});
   if((F.c8|0)>=6&&Object.keys(F.goEl||{}).length<4)q.push({t:'Die Rüstung des Morgenrots',tag:'Nebenquest · Aurelia',done:false,d:`Sol schmiedet aus 1 Sonnensplitter und 8 Albtraumsplittern je ein göttliches Teil (${Object.keys(F.goEl||{}).length}/4). Sonnensplitter gibt es für wiederholte Prüfungen, Albtraumsplitter an der Traumpforte.`});return q;};}
 {const _qt=questTargets;questTargets=function(){const tq=trackedQ();const c=F.c8|0;if(tq&&tq.t==='Die Sonnenfratze'){if(c===1)return[[SOB.x,SOB.z]];return[];}return _qt();};}
 {const _mf=markFor;markFor=function(id){if(id==='sol'&&solReady()&&player.lv>=SO_LV&&!(F.c8|0))return'!';if(id==='aurora'&&((F.c8|0)===2||(F.c8|0)===3&&soAll()||(F.c8|0)>=6))return'!';return _mf(id);};}
@@ -36,7 +36,7 @@ const soAll=()=>{const s=so8();return!!(s.glut&&s.spiegel&&s.licht);};
     dialog([[N8S.sol,'Fennick … hilf mir … etwas sitzt auf meinem Gesicht …'],[N.nar,'Sols Gesicht verzieht sich. Eine Maske aus Gold und Schatten frisst sich über seine Wangen: eine Fratze, die nicht ihm gehört.'],
       [N8S.sol,'Als Nimmersatt platzte, flog ein Splitter Dunkelheit zu mir hoch. Er hat sich festgebissen. Er ist die Fratze. Er war es immer schon, ganz am Anfang, als meine Träume gestohlen wurden.'],
       [N8S.sol,'Steig auf mein Dach. Ich lass einen Strahl herunter. Oben liegt Aurelia, die Stadt in meiner Krone. Hüterin Aurora weiß, was zu tun ist.'],[N.fen,'Eine Stadt auf der Sonne? Brauche ich Sonnencreme?'],[N8S.sol,'GRRR… Beeil dich!']],
-      ()=>{F.c8=1;toast('Kapitel 10: Die Sonnenfratze');if(typeof agBanner==='function')agBanner('KAPITEL 10','Die Sonnenfratze','#ffd040',3.5);save();});return;}
+      ()=>{F.c8=1;toast('Kapitel 11: Die Sonnenfratze');if(typeof agBanner==='function')agBanner('KAPITEL 11','Die Sonnenfratze','#ffd040',3.5);save();});return;}
   if(c>=1&&c<6){dialog(say(N8S.sol,c===1?'Der Strahl … auf meinem Dach … schnell …':'Aurelia … Aurora … die Prüfungen … GRRR … ich halte durch …'));return;}
   if(c>=6){dialog(say(N8S.sol,'Guten Morgen, Fennick. Diesmal wirklich. Und ich kitzle nicht mehr.'));return;}_ts();};}
 /* Hinweis beim Erreichen von Stufe 50 */
@@ -179,8 +179,8 @@ function sfWin(){for(const f of SF.fakes)if(f.hp>0){f.hp=0;world.remove(f.g);}SF
 function sfFreed(R_){if(SF.sol)return;const sb=sunBeast('happy',2.2,false);sb.g.position.set(R_.x,9,R_.z-14);SF.sol=sb;
   dialog([[N.nar,'Die Fratze zerspringt wie Glas in der Sonne. Tausend Splitter, und jeder davon verglüht, bevor er den Boden berührt.'],[N8S.sol,'Ahhh … mein Gesicht. Mein eigenes Gesicht. Weißt du, wie lange ich das nicht mehr gespürt habe?'],
     [N8S.sol,'Fennick. Ich schulde dir einen Morgen. Nein: alle Morgen. Nimm das hier. Ich hab es aus meinem ersten Sonnenaufgang geschmiedet.'],[N8S.sol,'Und wenn du mehr willst: Aurora schmiedet mit meinem Licht, wenn du ihr Sonnensplitter und Albtraumsplitter bringst.']],
-    ()=>{F.c8=6;F.goEl=F.goEl||{};F.goEl.robe=1;addItem(goItem('robe'));if(WORLD.sun)setSunMood(WORLD.sun,'happy');grant(Math.round(xpNeed(player.lv)*3),10000,'Kapitel 10 abgeschlossen: Die Sonnenfratze');
+    ()=>{F.c8=6;F.goEl=F.goEl||{};F.goEl.robe=1;addItem(goItem('robe'));if(WORLD.sun)setSunMood(WORLD.sun,'happy');grant(Math.round(xpNeed(player.lv)*3),10000,'Kapitel 11 abgeschlossen: Die Sonnenfratze');
       if(typeof agBanner==='function')agBanner('GÖTTLICH','Harnisch des Morgenrots','#fff2a8',4);save();
       setTimeout(()=>{if(SF.sol){world.remove(SF.sol.g);SF.sol=null;}const E=$('end');if(!E)return;E.querySelector('h1').textContent='Für immer Morgen';
         E.querySelector('p').textContent='Sol Glutbart scheint wieder mit seinem eigenen Gesicht. In Butterbühl stehen die Leute früher auf als sonst, nur um ihm zuzusehen. Und Fennick? Der hat jetzt einen Harnisch aus Morgenrot und einen Sonnenbrand.';E.hidden=false;state='menu';},2500);});}
-MAP_POI.push(['Sonnenstrahl (Kapitel 10)',SOB.x,SOB.z,'city']);
+MAP_POI.push(['Sonnenstrahl (Kapitel 11)',SOB.x,SOB.z,'city']);

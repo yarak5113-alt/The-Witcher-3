@@ -1,5 +1,5 @@
 /* Der Fluch der Sonnenfratze — 48-olymp.js. Alle Dateien teilen sich den globalen Gültigkeitsbereich und werden in der Reihenfolge aus index.html geladen. */
-/* ===== Kapitel 9: Der Zorn des Olymp =====
+/* ===== Kapitel 10: Der Zorn des Olymp =====
    Nach dem Unding (ab Stufe 48): Die Götter haben Fennick bemerkt. Hermes landet auf dem Marktplatz und bringt ihn auf den Olymp.
    Zeus fürchtet eine Weissagung („Ein Sterblicher mit Hut bringt den Himmel ins Wanken“) und schickt seine Brüder und seinen Sohn:
    Ares im Kriegsfeld, Poseidon im Meerestempel, Hades in der Unterwelt. Danach kämpft Zeus selbst auf dem Gipfel.
@@ -28,7 +28,7 @@ function hermesSandals(){return{id:RPG.uid++,slot:'socken',r:5,kind:'socken',col
 function olObj(){switch(F.ol|0){case 1:return'Sprich auf dem Olymp mit Zeus vor seinem Thron.';
   case 2:{const g=olG();return`Besteh die Götter: Ares im Kriegsfeld ${g.ares?'✓':'○'}, Poseidon im Meerestempel ${g.poseidon?'✓':'○'}, Hades in der Unterwelt ${g.hades?'✓':'○'}.`;}
   case 3:return'Alle drei sind besiegt. Tritt vor Zeus. Diesmal kämpft er selbst.';}return'Der Olymp hat dich anerkannt.';}
-{const _ql=questList;questList=function(){const q=_ql();if((F.ol|0)>=1)q.splice(0,0,{t:'Der Zorn des Olymp',tag:'Hauptquest · Kapitel 9',done:(F.ol|0)>=4,d:olObj()});
+{const _ql=questList;questList=function(){const q=_ql();if((F.ol|0)>=1)q.splice(0,0,{t:'Der Zorn des Olymp',tag:'Hauptquest · Kapitel 10',done:(F.ol|0)>=4,d:olObj()});
   const gs=Object.keys(GIFT).filter(k=>olG()[k]);if(gs.length)q.push({t:'Göttergaben',tag:'Segen · Olymp',done:false,d:gs.map(k=>`${GIFT[k].n}: ${GIFT[k].d}`).join(' · ')});return q;};}
 {const _qt=questTargets;questTargets=function(){const tq=trackedQ();if(tq&&tq.t==='Der Zorn des Olymp'){if(!IR.on)return[[HERM.x,HERM.z]];return[];}return _qt();};}
 {const _mf=markFor;markFor=function(id){if(id==='hermes'&&(F.ud|0)>=4&&!(F.ol|0))return'!';if(id==='zeus_ol'&&((F.ol|0)===1||(F.ol|0)===3))return'!';return _mf(id);};}
@@ -42,7 +42,7 @@ function talkHermes(){const n=NG.he,c=F.ol|0;
     dialog([[N.nar,'Ein Windstoß, ein Glitzern, und plötzlich steht da ein schlanker Mann mit Flügeln an Hut und Sandalen. Er kaut auf einem Apfel.'],[n,'Hermes. Götterbote. Schnellster Mann der Welt. Du bist Fennick, richtig? Der mit dem Sternenfresser. Und dem Würfel.'],
       [N.fen,'Das Unding. Ja. Und du bist … ein Gott?'],[n,'Einer von vielen. Und alle reden gerade über dich. Mein Vater am lautesten.'],[n,'Es gibt da eine alte Weissagung. Die drei Schicksalsschwestern haben gesagt: „Ein Sterblicher mit Hut bringt den Himmel ins Wanken.“'],
       [N.fen,'Es gibt viele Leute mit Hut.'],[n,'Aber nur einer hat einen Sternenfresser platzen lassen. Zeus will dich sehen. Jetzt. Und glaub mir: Man lässt Zeus nicht warten. Halt dich fest!']],
-      ()=>{F.ol=1;toast('Kapitel 9: Der Zorn des Olymp');if(typeof agBanner==='function')agBanner('KAPITEL 9','Der Zorn des Olymp','#bfe0ff',3.5);save();setTimeout(olUp,600);});return;}
+      ()=>{F.ol=1;toast('Kapitel 10: Der Zorn des Olymp');if(typeof agBanner==='function')agBanner('KAPITEL 10','Der Zorn des Olymp','#bfe0ff',3.5);save();setTimeout(olUp,600);});return;}
   dialog([[n,c>=4?'Der Olymp steht dir offen, Held mit Hut. Hoch?':'Bereit? Ich bring dich hoch. Halt den Hut fest.']],()=>setTimeout(olUp,300));}
 /* ---------- Texturen ---------- */
 function olFloorTex(){return tex('olFloor',128,128,(g,w,h)=>{g.fillStyle='#eeeae2';g.fillRect(0,0,w,h);for(let i=0;i<60;i++){g.strokeStyle=`rgba(150,140,130,${Math.random()*.25})`;g.beginPath();g.moveTo(Math.random()*w,Math.random()*h);g.lineTo(Math.random()*w,Math.random()*h);g.stroke();}
@@ -253,6 +253,6 @@ function zeusFall(){const n=NG.ze;dialog([[N.nar,'Zeus sinkt auf ein Knie. Der D
     [N.fen,'Dann … helft ihr mir?'],[n,'Wir geben dir, was wir haben. Mein Donnerkeil soll in deinen Händen knistern. Und mein Sohn Hermes hat dir etwas für die Füße.'],
     [NG.he,'Meine zweitbesten Sandalen! Die besten behalte ich. Sei nicht beleidigt.'],[n,'Und jetzt geh. Sol wartet. Und wenn du die Fratze besiegst, kleiner Hut, dann trinken wir Nektar auf dich.']],
     ()=>{olG().zeus=1;F.ol=4;const it=hermesSandals();if(invFits(it))addItem(it);else dropItem(it,player.pos.x,player.pos.z);
-      grant(Math.round(xpNeed(player.lv)*3),15000,'Kapitel 9 abgeschlossen: Der Zorn des Olymp');if(typeof agBanner==='function')agBanner('KAPITEL 9 GESCHAFFT','Göttergabe: Donnerkeil · Flügelsandalen des Hermes','#bfe8ff',4.5);save();
+      grant(Math.round(xpNeed(player.lv)*3),15000,'Kapitel 10 abgeschlossen: Der Zorn des Olymp');if(typeof agBanner==='function')agBanner('KAPITEL 10 GESCHAFFT','Göttergabe: Donnerkeil · Flügelsandalen des Hermes','#bfe8ff',4.5);save();
       setTimeout(()=>toast(player.lv>=SO_LV?'Sol Glutbart ruft dich von seinem Dach in Butterbühl. Etwas stimmt nicht mit seinem Gesicht.':`Werde Stufe ${SO_LV}. Dann ruft dich Sol Glutbart.`),5000);});}
 MAP_POI.push(['Hermes · Zum Olymp',HERM.x,HERM.z,'city']);
