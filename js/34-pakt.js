@@ -38,8 +38,8 @@ irRoom({id:'kapelle',name:'Kapelle von Aschwend',w:16,d:26,h:12,fog:'#1a1210',wa
     for(const s of pf.fl.children){s.position.y+=dt*(1.5+Math.random());if(s.position.y>3)s.position.y=0;}if(R_.hilde)R_.hilde.visible=F.pk>=5;}});
 function strand_rope(g,x,z){P(G.cyl,M('pkRope',()=>lam({color:0x8a7050})),g,x,6,z,.05,12,.05);}
 function irNpcHilde(R_){R_.hilde=irNpc(R_,'hilde_esse',N8.hi,-3.2,-8.6,.6,()=>talkHildeEsse(),20);}
-irDoor('vorsteher','Haus des Vorstehers betreten',()=>{const[x,z]=agW(-25.6,58);return{x,z,ry:PI/2};},()=>{const[x,z]=agW(-23.5,58);return{x,z,ry:PI/2};});
-irDoor('kapelle','Kapelle betreten',()=>{const[x,z]=agW(0,-54.6);return{x,z,ry:0};},()=>{const[x,z]=agW(0,-51.5);return{x,z,ry:0};});
+irDoor('vorsteher','Haus des Vorstehers betreten',()=>{const[x,z]=agW(-22.9,58);return{x,z,ry:PI/2};},()=>{const[x,z]=agW(-19.4,58);return{x,z,ry:PI/2};});
+irDoor('kapelle','Kapelle betreten',()=>{const[x,z]=agW(0,-52);return{x,z,ry:0};},()=>{const[x,z]=agW(0,-47.6);return{x,z,ry:0};});
 /* ---------- Der Ruf des Bürgermeisters ---------- */
 function pkTick(){if(state!=='play'||inInt()||!F)return;
   if(!F.pk&&(F.c3|0)>=5&&!PK.called){PK.called=1;setTimeout(()=>{if(F.pk||state!=='play')return;F.pk=1;

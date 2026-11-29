@@ -33,6 +33,13 @@ const LAKES=[[-1000,750,110],[1050,-550,95],[-430,-470,55],[620,640,70],[260,-66
 const BRIDGES=[[0,8]];const onBridge=x=>BRIDGES.some(b=>Math.abs(x-b[0])<b[1]);
 /* Brücke: Die Bodenhöhe sind die Planken, nicht das im 10-m-Raster gemittelte Flussbett darunter (sonst sinkt man durch die Brücke) */
 {const _Hm=Hm;Hm=function(x,z){const h=_Hm(x,z);if(isFinite(h))for(const b of BRIDGES)if(Math.abs(x-b[0])<5.7&&Math.abs(z-riverZ(b[0]))<28)return Math.max(h,.6);return h;};}
+/* Seespiegel je See: knapp unter dem tiefsten Uferpunkt, damit kein Wasser über einer Senke schwebt */
+let LAKE_L=null,LAKE_OFF=false,RIV_L=null,RIV_OFF=false;
+/* Flussspiegel: alle 10 m knapp unter dem tieferen Ufer, über 50 m geglättet */
+function rivLevels(){RIV_OFF=true;const raw=[];for(let x=-1500;x<=1500;x+=10){const z=riverZ(x);let mn=1e9;for(const s of[-26,-20,-14,14,20,26])mn=Math.min(mn,H(x,z+s));raw.push(Math.min(-1,mn-.5));}
+  RIV_L=raw.map((v,i)=>Math.min(...raw.slice(Math.max(0,i-2),i+3)));RIV_OFF=false;}
+function rivLevel(x){if(!RIV_L)rivLevels();const f=(x+1500)/10,i=Math.max(0,Math.min(RIV_L.length-2,Math.floor(f))),t=Math.max(0,Math.min(1,f-i));return RIV_L[i]*(1-t)+RIV_L[i+1]*t;}
+function lakeLevels(){LAKE_OFF=true;LAKE_L=LAKES.map(([a,b,r])=>{let mn=1e9;for(const f of[.85,.92,1,1.06])for(let k=0;k<32;k++){const an=k/32*TAU;mn=Math.min(mn,H(a+Math.sin(an)*r*f,b+Math.cos(an)*r*f));}return Math.min(-1.1,mn-.5);});LAKE_OFF=false;}
 function isWater(x,z){if(Math.abs(z-riverZ(x))<16&&Math.hypot(x,z)>290&&!onBridge(x))return true;for(const[a,b,r]of LAKES)if(Math.hypot(x-a,z-b)<r*.8)return true;return false;}
 function H(X,Z){
   if(X>1700)return 0;/* Schattengruft: flacher Kerkerboden außerhalb der Karte */
@@ -45,8 +52,8 @@ function H(X,Z){
   const df=Math.hypot(X+1000,Z+1230);if(df<480){const f=1-df/480;h+=f*f*(38+14*Math.sin(X*.03)*Math.cos(Z*.025));}
   h*=.04+.96*smooth(285,420,Math.hypot(X,Z));
   const ccx=Math.max(0,Math.abs(X)-266),ccz=Math.max(0,1192-Z,Z-1442),dcs=Math.hypot(ccx,ccz);if(dcs<90)h*=dcs/90;
-  const dr=Math.abs(Z-riverZ(X));if(dr<26&&Math.hypot(X,Z)>290){if(onBridge(X))return .5;const f=Math.max(0,1-dr*dr/676);h=h*(1-f)-2.4*f;}
-  for(const[a,b,r]of LAKES){const d=Math.hypot(X-a,Z-b);if(d<r){const f=1-(d/r)*(d/r);h=h*(1-f)-3*f;}}
+  const dr=Math.abs(Z-riverZ(X));if(!RIV_OFF&&dr<26&&Math.hypot(X,Z)>290){if(onBridge(X))return .5;const f=Math.max(0,1-dr*dr/676);h=h*(1-f)+(rivLevel(X)-1.4)*f;}
+  if(!LAKE_OFF){if(!LAKE_L)lakeLevels();for(let i=0;i<LAKES.length;i++){const[a,b,r]=LAKES[i],d=Math.hypot(X-a,Z-b);if(d<r){const f=1-(d/r)*(d/r);h=h*(1-f)+(LAKE_L[i]-1.9)*f;}}}
   const ds=Math.hypot(X-900,Z-75);if(ds<425)h=h*(.3+.7*ds/425)-.5*(1-ds/425);
   const da=Math.hypot(X,Z-950);if(da<600)h+=2.2*Math.sin(X*.08)*Math.cos(Z*.07)*(1-da/600);
   const e=Math.max(Math.abs(X),Math.abs(Z))-1440;if(e>0)h+=e*1.1;

@@ -7,7 +7,7 @@ const ENCH={feuer:{n:'Feuer',c:0xff6a1a,cs:'#ff8a3a',d:L=>`Treffer setzen Gegner
   blitz:{n:'Blitz',c:0xffe040,cs:'#ffe870',d:L=>`${20+L*12} % Chance auf einen Kettenblitz, der ${L+1} weitere Gegner trifft`},
   gift:{n:'Gift',c:0x7aff3a,cs:'#9aff6a',d:L=>`Gift stapelt sich bis 5-fach und frisst ${L*5} % deines Schadens pro Sekunde und Stapel`}};
 const ENC={busy:false,lines:[]};
-const enchCost=(it,L)=>Math.round((300+(it.lvl||1)*160)*L*L*(1+(it.r||0)*.4));
+const enchCost=(it,L)=>Math.round((300+(it.lvl||1)*160)*L*L*(1+(it.r||0)*.4)*3);
 /* Anzeige in den Gegenstandswerten */
 {const _sl=statLines;statLines=function(it){const l=_sl(it);if(it&&it.ench&&ENCH[it.ench.t])l.push(`✦ ${ENCH[it.ench.t].n} ${'I'.repeat(it.ench.lv)}: ${ENCH[it.ench.t].d(it.ench.lv)}`);return l;};}
 function enchUI(maxL,title,close){const it=RPG.eq.stab;

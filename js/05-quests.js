@@ -125,7 +125,7 @@ function talkVega(){const n='Astronomin Vega';
   else if(F.st===1&&F.stN<4)dialog(say(n,`${F.stN} von 4 Splittern. Tipp: Ruthilde am Kornmarkt verkauft Reisebesen. Die Welt ist groß.`));
   else if(F.st===1)dialog([[n,'Alle vier! Sie summen. Hörst du das? Nein? Egal.'],[N.nar,'Vega fasst die Splitter in ein Amulett und legt es Fennick in die Hand.']],()=>{F.st=2;addItem({id:RPG.uid++,slot:'amu',r:3,name:'Amulett der vier Sterne',st:{mp:10,krit:12,regen:40,dmg:2},lvl:4,val:350});grant(80,60,'Quest erfüllt: Sternsplitter');});
   else dialog(say(n,'Heute Nacht zähle ich die Sterne. Es sind wieder alle da.'));}
-const BROOM_P=350;/* Preis des Reisebesens */
+const BROOM_P=2500;/* Preis des Reisebesens */
 function talkRuthilde(){const n='Besenmacherin Ruthilde';
   if(player.up.broom){dialog(say(n,'Flieg nicht zu tief über Aschenmark, sonst riecht der Besen ewig nach Rauch.'));return;}
   if(player.gold>=BROOM_P)dialog([[n,'Die Welt ist riesig geworden, Kind. Zu Fuß bist du alt, bevor du ankommst.'],[n,`Ein Reisebesen, frisch gebunden, für ${BROOM_P} Gold. Mit B steigst du auf und wieder ab. Abgemacht!`]],()=>{player.gold-=BROOM_P;player.up.broom=1;beep(1000,.2,'triangle');toast('Reisebesen gekauft: B zum Fliegen');updHUD();save();});

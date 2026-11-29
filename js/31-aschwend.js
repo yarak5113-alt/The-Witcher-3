@@ -18,8 +18,8 @@ function agW(lx,lz){return[VC.x+lx,VC.z+lz];}
 function inAsh(){return !inInt()&&Math.hypot(player.pos.x-VC.x,player.pos.z-VC.z)<VR+1;}
 const agPD=()=>Math.max(1,(player.dmg+tal('brand'))*dmgMul());
 /* ---------- Bau ---------- */
-function agPlace(name,lx,lz,ry,fb,col){const[x,z]=agW(lx,lz),y=Hm(x,z),g=new THREE.Group();g.position.set(x,(isFinite(y)?y:0)-.35,z);g.rotation.y=ry||0;world.add(g);
-  let f=null;if(fb)f=fb(g);withMdl(name,m=>{if(!g.parent)return;if(f)f.visible=false;g.add(m.clone(true));});if(col)for(const[a,b,r]of col){const s=Math.sin(ry||0),c=Math.cos(ry||0);props.push({x:x+a*c+b*s,z:z-a*s+b*c,r});}return g;}
+function agPlace(name,lx,lz,ry,fb,col,sc){sc=sc||1;const[x,z]=agW(lx,lz),y=Hm(x,z),g=new THREE.Group();g.position.set(x,(isFinite(y)?y:0)-.35,z);g.rotation.y=ry||0;g.scale.setScalar(sc);world.add(g);
+  let f=null;if(fb)f=fb(g);withMdl(name,m=>{if(!g.parent)return;if(f)f.visible=false;g.add(m.clone(true));});if(col)for(const[a0,b0,r0]of col){const a=a0*sc,b=b0*sc,r=r0*sc,s=Math.sin(ry||0),c=Math.cos(ry||0);props.push({x:x+a*c+b*s,z:z-a*s+b*c,r});}return g;}
 function buildAsh(){ASH.stones=[];const X=VC.x,Z=VC.z;k5Clear(X,Z,VR+6);
   /* Aschenboden, folgt dem Gelände */
   {const geo=new THREE.RingGeometry(.01,VR+5,72,40);geo.rotateX(-PI/2);const p=geo.attributes.position;
@@ -42,11 +42,11 @@ function buildAsh(){ASH.stones=[];const X=VC.x,Z=VC.z;k5Clear(X,Z,VR+6);
   /* Häuser: verbranntes Viertel (fester Zufall), dazu ein Ring um den Glutmarkt */
   const hs=[],rnd=agRnd(4711),free=(x,z,r)=>hs.every(h=>Math.hypot(h[0]-x,h[1]-z)>r);
   for(const[lx,lz,ry]of[[-30,58,PI/2],[30,56,-PI/2],[-24,80,PI*.75],[24,80,-PI*.75],[-38,40,PI*.6],[38,38,-PI*.6]])hs.push([lx,lz,ry,1]);
-  for(let t=0;t<400&&hs.length<40;t++){const lx=R2(-78,78),lz=R2(-80,32);if(Math.hypot(lx,lz)>VR-10||Math.abs(lx)<9||Math.hypot(lx,lz+62)<20||Math.hypot(lx,lz+44)<16||Math.hypot(lx+8,lz-4)<10||Math.abs(lz-12)<6&&Math.abs(lx)<60)continue;
-    if(!free(lx,lz,13))continue;hs.push([lx,lz,Math.abs(lx)<30?(lx<0?PI/2:-PI/2):Math.atan2(-lx,-lz)]);}
+  for(let t=0;t<400&&hs.length<40;t++){const lx=R2(-78,78),lz=R2(-80,32);if(Math.hypot(lx,lz)>VR-10||Math.abs(lx)<9||Math.hypot(lx,lz+62)<26||Math.hypot(lx,lz+44)<16||Math.hypot(lx+8,lz-4)<10||Math.abs(lz-12)<6&&Math.abs(lx)<60)continue;
+    if(!free(lx,lz,17))continue;hs.push([lx,lz,Math.abs(lx)<30?(lx<0?PI/2:-PI/2):Math.atan2(-lx,-lz)]);}
   function R2(a,b){return a+(b-a)*rnd();}
-  for(const[lx,lz,ry]of hs)agPlace('aschhaus',lx,lz,ry,g=>P(G.box,stM(),g,0,1.8,0,8,3.6,6),[[-2.4,-.8,2.6],[2.4,-.8,2.6],[0,1.2,2.4]]);
-  agPlace('kapelle',0,-62,0,g=>P(G.box,stM(),g,0,5,0,11,10,14),[[-3,4,4],[3,4,4],[-3,-2,4],[3,-2,4],[0,-6,4],[0,-9.5,3.6],[-2.4,-11.5,1.8],[2.4,-11.5,1.8]]);
+  for(const[lx,lz,ry]of hs)agPlace('aschhaus',lx,lz,ry,g=>P(G.box,stM(),g,0,1.8,0,8,3.6,6),[[-2.4,-.8,2.6],[2.4,-.8,2.6],[0,1.2,2.4]],1.6);
+  agPlace('kapelle',0,-62,0,g=>P(G.box,stM(),g,0,5,0,11,10,14),[[-3,4,4],[3,4,4],[-3,-2,4],[3,-2,4],[0,-6,4],[0,-9.5,3.6],[-2.4,-11.5,1.8],[2.4,-11.5,1.8]],1.35);
   /* Glutmarkt: Feuerschalen im Kreis markieren den sicheren Platz, Marktstände, Zelte */
   {const sx=AG_SAFE.lx,sz=AG_SAFE.lz;for(let k=0;k<10;k++){const a=k/10*TAU;if(Math.abs(Math.sin(a))<.2&&Math.cos(a)>0)continue;const[x,z]=agW(sx+Math.sin(a)*AG_SAFE.r,sz+Math.cos(a)*AG_SAFE.r),y=Hm(x,z);
       const g=new THREE.Group();g.position.set(x,isFinite(y)?y:0,z);world.add(g);P(G.cyl,M('agPole',()=>lam({color:0x2a2420})),g,0,1,0,.18,2,.18);P(G.cyl,M('agBowl',()=>lam({color:0x3a3230,emissive:0x1a0a00})),g,0,2.1,0,.6,.35,.6);
@@ -220,12 +220,12 @@ function agShopUI(title,close,rows){state='menu';$('shopP').querySelector('h2').
     $('shopL').querySelectorAll('button').forEach(b=>b.onclick=()=>{const r=rs[+b.dataset.i];if(r&&r.ok()){r.buy();sfx('chime');updHUD();save();draw();}});};draw();$('shopP').hidden=false;}
 const agStat=it=>Object.entries(it.st||{}).map(([k,v])=>`${v>0?'+':''}${v} ${(AFF[k]&&AFF[k].n)||k}`).join(', ');
 function agTrade(T_){
-  if(T_.shop==='schmiede')agShopUI('Hilde Rußhands Aschenschmiede','Danke, Hilde',()=>agStock().map(it=>{const p=it.val*3;return{n:it.name,c:RAR[it.r].c,d:`${RAR[it.r].n} · ${SLOTS[it.slot].n} · ${agStat(it)}`,p:p+' Gold',ok:()=>player.gold>=p&&F.agStock.items.includes(it),
+  if(T_.shop==='schmiede')agShopUI('Hilde Rußhands Aschenschmiede','Danke, Hilde',()=>agStock().map(it=>{const p=it.val*8;return{n:it.name,c:RAR[it.r].c,d:`${RAR[it.r].n} · ${SLOTS[it.slot].n} · ${agStat(it)}`,p:p+' Gold',ok:()=>player.gold>=p&&F.agStock.items.includes(it),
       buy:()=>{player.gold-=p;F.agStock.items=F.agStock.items.filter(x=>x!==it);it.id=RPG.uid++;addItem(it);feed(`${it.name} gekauft`,'#ffc83d');}};}).concat([
       {n:'Neue Ware schmieden lassen',d:'Hilde schmiedet vier neue Stücke. Das kostet Glutasche, weil sie mit Asche härtet.',p:'1500 Asche',ok:()=>F.agA>=1500,buy:()=>{F.agA-=1500;F.agDay=(F.agDay|0)+1;}}]));
   else if(T_.shop==='kraemer')agShopUI('Oswins Kramladen','Tschüss, Oswin',()=>[
       {n:'Heiltrank',d:'Für draußen. In Aschwend zerfällt er zu Staub.',p:'60 Gold',ok:()=>player.gold>=60,buy:()=>{player.gold-=60;player.pots++;}},
-      {n:'Glutflasche auffüllen',d:`Füllt eine leere Glutflasche wieder (${F.agF}/${F.agM}).`,p:'600 Gold',ok:()=>player.gold>=600&&F.agF<F.agM,buy:()=>{player.gold-=600;F.agF++;}},
+      {n:'Glutflasche auffüllen',d:`Füllt eine leere Glutflasche wieder (${F.agF}/${F.agM}).`,p:'1500 Gold',ok:()=>player.gold>=1500&&F.agF<F.agM,buy:()=>{player.gold-=1500;F.agF++;}},
       {n:'Kerzenpaket für Mutter Talgrund',d:'Sie zieht Kerzen für die Verbrannten. Einmalig, und sie bedankt sich mit Glutasche.',p:'200 Gold',ok:()=>player.gold>=200&&!F.agKz,buy:()=>{player.gold-=200;F.agKz=1;F.agA+=600;feed('Mutter Talgrund segnet dich: +600 Glutasche','#ffb060');}}]);
   else agShopUI('Maras Tauschstand','Bis bald, Mara',()=>{const rows=[
       {n:'Glutasche gegen Gold',d:'1000 Glutasche gegen 1500 Gold.',p:'1000 Asche',ok:()=>F.agA>=1000,buy:()=>{F.agA-=1000;player.gold+=1500;}},

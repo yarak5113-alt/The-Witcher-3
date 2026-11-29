@@ -22,10 +22,10 @@ function domReg(x,z){const w=regionW(x,z);let b=0;for(let k=1;k<w.length;k++)if(
 /* Wasser: Fluss als Band, Seen als Scheiben */
 function buildWater(){const wt=tex('water',128,128,(g,w,h)=>{g.fillStyle='#2a4ac8';g.fillRect(0,0,w,h);for(let i=0;i<70;i++){g.strokeStyle=`rgba(${R(120,200)|0},${R(200,255)|0},255,.5)`;g.lineWidth=R(1,3);g.beginPath();const x=R(0,w),y=R(0,h);g.moveTo(x,y);g.quadraticCurveTo(x+10,y-4,x+R(14,30),y);g.stroke();}});
   wt.repeat.set(1,1);const wm=new THREE.MeshLambertMaterial({map:wt,color:0x8ab8ff,emissive:0x0a1a5a,transparent:true,opacity:.82,side:THREE.DoubleSide,depthWrite:false});WORLD.waterMat=wm;
-  const pos=[],uv=[],idx=[];let n=0;for(let x=-1490;x<=1490;x+=6){const z=riverZ(x);pos.push(x,-1,z-17,x,-1,z+17);uv.push(x/24,0,x/24,2);if(n>0)idx.push(2*n-2,2*n-1,2*n,2*n-1,2*n+1,2*n);n++;}
+  const pos=[],uv=[],idx=[];let n=0;for(let x=-1490;x<=1490;x+=6){const z=riverZ(x);const wl=rivLevel(x);pos.push(x,wl,z-17,x,wl,z+17);uv.push(x/24,0,x/24,2);if(n>0)idx.push(2*n-2,2*n-1,2*n,2*n-1,2*n+1,2*n);n++;}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
   const river=new THREE.Mesh(g,wm);river.renderOrder=1;world.add(river);
-  for(const[a,b,r]of LAKES){const l=P(G.circ,wm,world,a,-1.1,b,r*.92);l.rotation.x=-PI/2;l.renderOrder=1;}
+  if(!LAKE_L)lakeLevels();for(let i=0;i<LAKES.length;i++){const[a,b,r]=LAKES[i],l=P(G.circ,wm,world,a,LAKE_L[i],b,r*.92);l.rotation.x=-PI/2;l.renderOrder=1;}
   const wd=M('wood',()=>lam({color:0x6a4020}));for(const[bx]of BRIDGES){const zr=riverZ(bx);P(G.box,wd,world,bx,.4,zr,11,.4,56);for(const s of[-1,1]){P(G.box,wd,world,bx+s*5.3,1.4,zr,.25,.25,56);for(let k=-27;k<=27;k+=4.5)P(G.box,wd,world,bx+s*5.3,.9,zr+k,.3,1.2,.3);}
     for(const s of[-1,1]){P(G.cyl,wd,world,bx+s*5.3,2.2,zr-28,.35,4.4,.35);P(G.cyl,wd,world,bx+s*5.3,2.2,zr+28,.35,4.4,.35);}}}
 
