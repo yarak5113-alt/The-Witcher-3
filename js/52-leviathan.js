@@ -1,12 +1,12 @@
 /* Der Fluch der Sonnenfratze — 52-leviathan.js. Alle Dateien teilen sich den globalen Gültigkeitsbereich und werden in der Reihenfolge aus index.html geladen. */
 /* ===== Kapitel 5: Der Leviathan =====
-   Nach dem Pakt von Aschwend (ab Stufe 30): Im Krötensee bei Krötenhafen ist eine Seeschlange aufgetaucht, so lang wie ein Dorf. Sie frisst Boote.
+   Nach dem Pakt von Aschwend (ab Stufe 36): Im Krötensee bei Krötenhafen ist eine Seeschlange aufgetaucht, so lang wie ein Dorf. Sie frisst Boote.
    F.lev: 0 offen (nach F.pk>=6: nach Krötenhafen) · 1 drei Leuchtfeuer am Ufer entzünden (F.levF.a/b/c, jedes lockt Ertrunkene an)
           · 2 der Leviathan steigt auf: vom Steg aufs Floß · 3 besiegt, zurück zu Hafenmeisterin Gesine · 4 fertig, danach öffnet der Wachberg sein Auge (Kapitel 6).
    Kampf im Raum „tiefsee“: rundes Floß auf offenem Wasser, der Kopf taucht rundherum auf. Biss quer übers Floß, Flutwelle, Wasserstrahl,
    Abtauchen (der Schatten jagt dich, dann bricht er von unten durch), Fangarme am Floßrand, im letzten Drittel Trümmerregen.
    Modelle: leviathan (Kopf mit Hals und Kiefer „jaw“), lev_arm (Fangarm), lev_bogen (Körperbogen). */
-const LEV_LV=30,N10={ge:'Hafenmeisterin Gesine',lev:'Der Leviathan'};
+const LEV_LV=36,N10={ge:'Hafenmeisterin Gesine',lev:'Der Leviathan'};
 CHAP.splice(CHAP.indexOf('Das Auge im Berg'),0,'Der Leviathan');
 {const _ff=freshFlags;freshFlags=function(){return Object.assign(_ff(),{lev:0,levF:{}});};}
 Object.assign(NPC_MDL,{gesine:'npc_frau'});
