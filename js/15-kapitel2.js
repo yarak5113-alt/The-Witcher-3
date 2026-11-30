@@ -25,7 +25,7 @@ function c2Obj(){switch(F.c2){
   case 1:return'Frag Meister Umbrath an der Leuchtschlucht nach dem Mann mit deinem Hut.';
   case 2:return'Brich die drei Schattensiegel und besiege ihre Wächter: '+C2SEAL();
   case 3:return'Sprich mit Sir Morwen in Aschenmark über die Nacht, in der Orlo verschwand.';
-  case 4:return player.lv<20?`Werde stark genug, um Varkhuls Schatten vor der Schattengruft im Südosten zu stellen (Stufe ${player.lv}/20). Gegner in Aschenmark und den Frostzacken bringen am meisten Erfahrung.`:'Geh zur Schattengruft im Südosten. Vor dem Tor hält Varkhuls Schatten Meister Orlo gefangen.';
+  case 4:return player.lv<15?`Werde stark genug, um Varkhuls Schatten vor der Schattengruft im Südosten zu stellen (Stufe ${player.lv}/15). Gegner in Aschenmark und den Frostzacken bringen am meisten Erfahrung.`:'Geh zur Schattengruft im Südosten. Vor dem Tor hält Varkhuls Schatten Meister Orlo gefangen.';
   case 5:return'Triff Meister Orlo am Brunnen von Butterbühl.';}return'Orlo ist wieder zu Hause.';}
 /* ---------- Welt: Siegel, Wächter, Tagebuchseiten, Orlo ---------- */
 function buildStory(){WORLD.seals=[];
@@ -81,7 +81,7 @@ PICK.page=s=>{if(F.pg.includes(s.id))return;F.pg.push(s.id);const p=PAGES[s.id],
     [N.mo,'An jenem Abend habe ich mein Schwert niedergelegt. Darum der Käfig. Ich habe es nie bereut.'],
     [N.mo,'Nimm das hier. Es ist das Einzige, was ich aus meiner Ritterzeit behalten habe. Möge es dich in der Gruft beschützen.'],[N.nar,'Morwen reicht Fennick ein verbeultes Amulett mit einem eingeritzten Sonnenwappen.']],
     ()=>{F.c2=4;addItem({id:RPG.uid++,slot:'amu',r:3,name:'Morwens Ehrenwort',st:{hp:3,def:12,regen:25,mp:6},lvl:7,val:900});grant(150,0,'Hauptquest aktualisiert: Die lange Nacht');});
-  else if(F.c2===4)dialog(say(N.mo,player.lv<20?'Varkhuls Schatten wird dich zerreißen, wenn du jetzt gehst. Werde stärker. Stufe 20, mindestens.':'Du bist bereit. Die Gruft liegt im Südosten, sein Schatten wartet vor dem Tor. Bring Orlo heim.'));
+  else if(F.c2===4)dialog(say(N.mo,player.lv<15?'Varkhuls Schatten wird dich zerreißen, wenn du jetzt gehst. Werde stärker. Stufe 15, mindestens.':'Du bist bereit. Die Gruft liegt im Südosten, sein Schatten wartet vor dem Tor. Bring Orlo heim.'));
   else _tm();};}
 function talkOrlo(){
   if(F.c2===5)dialog([[N2.or,'Fennick. Du bist gewachsen. Der Hut passt dir jetzt fast.'],[N2.or,'Sieben Jahre in einem Käfig aus Schatten. Weißt du, was das Schlimmste war? Varkhul summt. Die ganze Zeit. Falsch.'],
@@ -107,14 +107,14 @@ function talkOrlo(){
   if(id==='sol'&&F.end&&F.c2===0)return'!';if(id==='umbrath'&&F.c2===1)return'!';if(id==='morwen'&&F.c2===3)return'!';if(id==='orlo')return F.c2===5?'?':'';return _mf(id);};}
 function c2Targets(){const NP=id=>npcs[id]?[npcs[id].g.position.x,npcs[id].g.position.z]:null;
   switch(F.c2){case 0:return F.end?[NP('sol')]:[];case 1:return[NP('umbrath')];case 2:return SEALS.filter((s,i)=>!F.sg[i]).map(s=>[s.x,s.z]);
-    case 3:return[NP('morwen')];case 4:return player.lv>=20?[[GRUFT.x,GRUFT.z]]:[];case 5:return[NP('orlo')];}return[];}
+    case 3:return[NP('morwen')];case 4:return player.lv>=15?[[GRUFT.x,GRUFT.z]]:[];case 5:return[NP('orlo')];}return[];}
 {const _qt=questTargets;questTargets=function(){const tq=trackedQ();
   if(tq&&tq.t==='Die lange Nacht')return c2Targets().filter(Boolean);
   if(tq&&tq.t==='Orlos Tagebuch')return pickups.filter(p=>p.kind==='page').map(p=>[p.g.position.x,p.g.position.z]);
   const t=_qt();if(!tq)t.push(...c2Targets().filter(Boolean));return t;};}
 {const _rl=renderLog;renderLog=function(){_rl();if(!F.pg.length)return;const d=document.createElement('details');d.className='q';d.style.marginTop='10px';
   d.innerHTML='<summary style="cursor:pointer"><b>Orlos Tagebuch</b> ('+F.pg.length+'/'+PAGES.length+')</summary>'+F.pg.slice().sort((a,b)=>a-b).map(i=>`<p><b>${PAGES[i].t}.</b> ${PAGES[i].b}</p>`).join('');$('logL').appendChild(d);};}
-/* Finale von Kapitel 2 (ab Stufe 20): Varkhuls Schatten vor dem Gruft-Tor. Die Gruft selbst bleibt ab Stufe 30. */
+/* Finale von Kapitel 2 (ab Stufe 15): Varkhuls Schatten vor dem Gruft-Tor. Die Gruft selbst bleibt ab Stufe 30. */
 function spawnShade(){const x=GRUFT.x+GRUFT.fw.x*20,z=GRUFT.z+GRUFT.fw.z*20,e=lordE(x,z);e.name='Varkhuls Schatten';e.hp=e.max=1600;e.dmg=2;e.xp=1200;e.gold=300;e.lootTier=7;e.bs=.85;e.g.scale.setScalar(.85);e.r*=.85;e.hitY*=.85;
   e.onDie=()=>{WORLD.shade=null;dialog([[N.nar,'Der Schatten zerreißt wie nasser Nebel. Mit ihm zerfällt der Käfig aus Dunkelheit, der neben dem Tor hing.'],[N2.or,'… Wer da? Ist das … mein Hut?'],[N.fen,'Meister Orlo!'],
     [N2.or,'Fennick? Bei allen Sternen. Sein Schatten ist zurück in die Gruft geflohen. Varkhul selbst schläft tief da unten. Eines Tages, wenn du stark genug bist, holen wir ihn uns. Jetzt erst mal: Brunnen, Butterbühl, Pfeife.'],
@@ -123,7 +123,7 @@ function spawnShade(){const x=GRUFT.x+GRUFT.fw.x*20,z=GRUFT.z+GRUFT.fw.z*20,e=lo
   dialog([['Varkhuls Schatten','Der Lehrling. Mit dem Hut des alten Narren. Mein Körper schläft tief in der Gruft, aber mein Schatten genügt für dich.'],[N2.or,'Fennick! Lauf nicht weg! Also … lauf schon weg, aber seitlich! Er holt weit aus, bevor er zuschlägt!']]);}
 let shadeHint=0;
 ANIM.story=()=>{if(state==='play'&&F.c2===4&&!DG.on&&GRUFT.fw&&!WORLD.shade&&Math.hypot(player.pos.x-GRUFT.x,player.pos.z-GRUFT.z)<55){
-    if(player.lv>=20)spawnShade();else if(time>shadeHint){shadeHint=time+20;toast(`Varkhuls Schatten lauert am Tor. Komm mit Stufe 20 wieder (du bist Stufe ${player.lv}).`);}}
+    if(player.lv>=15)spawnShade();else if(time>shadeHint){shadeHint=time+20;toast(`Varkhuls Schatten lauert am Tor. Komm mit Stufe 15 wieder (du bist Stufe ${player.lv}).`);}}
   if(WORLD.shade&&WORLD.shade.hp>0&&Math.hypot(player.pos.x-GRUFT.x,player.pos.z-GRUFT.z)>140){WORLD.shade.hp=0;world.remove(WORLD.shade.g);WORLD.shade=null;if(activeBoss&&activeBoss.kind==='lord'){activeBoss=null;$('boss').hidden=true;}}
 for(const S of WORLD.seals||[])if(!S.broken){S.cr.rotation.y=time*1.2;S.cr.position.y=9.9+Math.sin(time*2+S.i)*.35;}};
 

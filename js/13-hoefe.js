@@ -1,6 +1,6 @@
 /* Der Fluch der Sonnenfratze — 13-hoefe.js. Alle Dateien teilen sich den globalen Gültigkeitsbereich und werden in der Reihenfolge aus index.html geladen. */
 /* ================= ERWEITERUNG: HÖFE, ORTE, QUESTS ================= */
-{const _ff=freshFlags;freshFlags=function(){return Object.assign(_ff(),{sh:0,shGot:[],pk:0,pkGot:[],wb:0,mini:[0,0,0,0],sig:0,sigL:[],mn:0,mnGot:[],lh:0,bee:0,beeN:0});};F=freshFlags();}
+{const _ff=freshFlags;freshFlags=function(){return Object.assign(_ff(),{sh:0,shGot:[],kb:0,kbMig:1,pkGot:[],wb:0,mini:[0,0,0,0],sig:0,sigL:[],mn:0,mnGot:[],lh:0,bee:0,beeN:0});};F=freshFlags();}
 const PICK={};
 const WT=[[500,210],[-300,-300],[320,820],[950,420],[-640,-700]];
 const LOSTSHEEP=[[-60,520],[-330,380],[-260,600],[-120,580],[-390,500]];
@@ -123,9 +123,9 @@ function talkWilhelmine(){const n='Schäferin Wilhelmine';const c=F.shGot.length
   else if(F.sh===1)dialog([[n,'Alle fünf! Und keins hat Wolle verloren.'],[N.nar,'Wilhelmine strickt Fennick in Windeseile eine Mütze.']],()=>{F.sh=2;addItem({id:RPG.uid++,slot:'hut',r:2,name:'Wilhelmines Wollmütze',st:{hp:2,regen:20,spd:5},lvl:3,val:90});grant(40,35,'Quest erfüllt: Schafe zählen');});
   else dialog(say(n,'Die Schafe sind brav. Heute jedenfalls.'));}
 function talkOttilie(){const n='Bäuerin Ottilie';const c=F.pkGot.length;
-  if(F.pk===0)dialog([[n,'Meine goldenen Kürbisse! Acht Stück. Ein Kobold hat sie über die Höfe im ganzen Land verteilt.'],[n,'Drei liegen noch auf meinem Feld. Die anderen bei Pomm auf dem Apfelhof, bei Greta, Hinnerk, Ottokar und Frieda. Sie leuchten, du findest sie.']],()=>{F.pk=1;toast('Neue Quest: Goldene Kürbisse');save();});
-  else if(F.pk===1&&c<8)dialog(say(n,`${c} von 8. Goldene Kürbisse rollen gern bergab. Merk dir das.`));
-  else if(F.pk===1)dialog([[n,'Alle acht! Daraus mache ich Suppe. Goldene Suppe!'],[N.nar,'Ottilie füllt Fennick drei Flaschen Kürbissaft ab. Sie heilen wie Tränke.']],()=>{F.pk=2;player.pots+=3;grant(45,60,'Quest erfüllt: Goldene Kürbisse');});
+  if(F.kb===0)dialog([[n,'Meine goldenen Kürbisse! Acht Stück. Ein Kobold hat sie über die Höfe im ganzen Land verteilt.'],[n,'Drei liegen noch auf meinem Feld. Die anderen bei Pomm auf dem Apfelhof, bei Greta, Hinnerk, Ottokar und Frieda. Sie leuchten, du findest sie.']],()=>{F.kb=1;toast('Neue Quest: Goldene Kürbisse');save();});
+  else if(F.kb===1&&c<8)dialog(say(n,`${c} von 8. Goldene Kürbisse rollen gern bergab. Merk dir das.`));
+  else if(F.kb===1)dialog([[n,'Alle acht! Daraus mache ich Suppe. Goldene Suppe!'],[N.nar,'Ottilie füllt Fennick drei Flaschen Kürbissaft ab. Sie heilen wie Tränke.']],()=>{F.kb=2;player.pots+=3;grant(45,60,'Quest erfüllt: Goldene Kürbisse');});
   else dialog(say(n,'Nächstes Jahr pflanze ich silberne. Die sind leichter zu finden.'));}
 function talkRabea(){const n='Kopfgeldjägerin Rabea';const c=F.mini.filter(Boolean).length;
   if(F.wb===0)dialog([[n,'Neu in der Gegend? Dann lies die Steckbriefe. Vier Schurken, vier Belohnungen.'],[n,'Räuberhauptmann Grimmbart im Räuberlager im Süden. Glutkönig Funkenzahn im Glutlager ganz im Südwesten. Sumpfhexer Quaxl im Sumpflager im Osten.'],[n,'Und Brummfrost, der Eisyeti, oben in den Frostzacken hinter der Leuchtschlucht. Die sind alle zäh. Komm stark wieder.']],()=>{F.wb=1;toast('Neue Quest: Steckbriefe');save();});
@@ -174,7 +174,7 @@ function buildMore(){WORLD.crit=[];WORLD.boats=[];
   PUMPKINS.forEach(([x,z],i)=>{if(F.pkGot.includes(i))return;const g=new THREE.Group();g.position.set(x,H(x,z)+.5,z);world.add(g);P(G.sph,M('gpump',()=>lam({color:0xffc020,emissive:0x704000})),g,0,0,0,.8,.6,.8);P(G.cyl,M('pstem',()=>lam({color:0x3a6a20})),g,0,.6,0,.08,.3,.08);g.add(glow(0xffd040,3.5));pickups.push({g,kind:'pumpkin',id:i,still:1});});
   ORES.forEach(([x,z],i)=>{if(F.mnGot.includes(i))return;const g=new THREE.Group();g.position.set(x,H(x,z)+1,z);world.add(g);P(G.oct,basic(0x9ae8ff),g,0,0,0,.45,.9,.45);g.add(glow(0x7ad0ff,3));pickups.push({g,kind:'ore',id:i});});
   buildMinis();}
-PICK.pumpkin=s=>{F.pkGot.push(s.id);toast(F.pk===1?`Goldener Kürbis ${F.pkGot.length}/8`:'Ein goldener Kürbis! Bäuerin Ottilie vom Kürbishof sucht die.');};
+PICK.pumpkin=s=>{F.pkGot.push(s.id);toast(F.kb===1?`Goldener Kürbis ${F.pkGot.length}/8`:'Ein goldener Kürbis! Bäuerin Ottilie vom Kürbishof sucht die.');};
 PICK.ore=s=>{F.mnGot.push(s.id);toast(F.mn===1?`Leuchtkristall ${F.mnGot.length}/6`:'Ein Leuchtkristall. Bergmann Kuno an der Glitzermine sammelt die.');};
 
 /* ---------- Takt ---------- */
@@ -194,7 +194,7 @@ function moreTick(dt){
 /* ---------- Questbuch, Marker, Ziele ---------- */
 {const _ql=questList;questList=function(){const q=_ql();
   if(F.sh)q.push({t:'Schafe zählen',tag:'Schäferei',done:F.sh>=2,d:F.shGot.length>=5?'Zurück zu Schäferin Wilhelmine.':`Schick die ausgebüxten Schafe rund um die Schäferei heim (${F.shGot.length}/5).`});
-  if(F.pk)q.push({t:'Goldene Kürbisse',tag:'Kürbishof',done:F.pk>=2,d:F.pkGot.length>=8?'Zurück zu Bäuerin Ottilie.':`Sammle die goldenen Kürbisse auf den Höfen im Land (${F.pkGot.length}/8).`});
+  if(F.kb)q.push({t:'Goldene Kürbisse',tag:'Kürbishof',done:F.kb>=2,d:F.pkGot.length>=8?'Zurück zu Bäuerin Ottilie.':`Sammle die goldenen Kürbisse auf den Höfen im Land (${F.pkGot.length}/8).`});
   if(F.wb)q.push({t:'Steckbriefe',tag:'Gasthof',done:F.wb>=2,d:F.mini.every(Boolean)?'Zurück zu Kopfgeldjägerin Rabea am Gasthof.':'Besiege: '+MINIS.map((m,i)=>m.n.split(' ').pop()+(F.mini[i]?' ✓':' ✗')).join(' · ')});
   if(F.sig)q.push({t:'Signalfeuer',tag:'Wachtürme',done:F.sig>=2,d:F.sigL.length>=5?'Zurück zu Turmwächter Bernd.':`Entzünde die Feuer auf den fünf Wachtürmen (${F.sigL.length}/5).`});
   if(F.lh)q.push({t:'Das dunkle Leuchtfeuer',tag:'Glimmersee',done:F.lh>=3,d:F.lh===1?'Hol Glimmeröl bei Fischer Fiete in Krötenhafen, ganz im Osten.':'Bring das Öl zu Hella am Glimmerturm im Westen.'});
@@ -203,7 +203,7 @@ function moreTick(dt){
   return q;};}
 {const _mf=markFor;markFor=function(id){switch(id){
   case'wilhelmine':return F.sh===0?'!':F.sh===1&&F.shGot.length>=5?'?':'';
-  case'ottilie':return F.pk===0?'!':F.pk===1&&F.pkGot.length>=8?'?':'';
+  case'ottilie':return F.kb===0?'!':F.kb===1&&F.pkGot.length>=8?'?':'';
   case'rabea':return F.wb===0?'!':F.wb===1&&F.mini.every(Boolean)?'?':'';
   case'bernd':return F.sig===0?'!':F.sig===1&&F.sigL.length>=5?'?':'';
   case'hella':return F.lh===0?'!':F.lh===2?'?':'';
@@ -212,7 +212,7 @@ function moreTick(dt){
   case'summsel':return F.bee===0?'!':F.bee===1&&F.beeN>=6?'?':'';}return _mf(id);};}
 {const _qt=questTargets;questTargets=function(){const t=_qt();const NP=id=>npcs[id]?[npcs[id].g.position.x,npcs[id].g.position.z]:null;
   if(F.sh===1){if(F.shGot.length>=5)t.push(NP('wilhelmine'));else for(const s of WORLD.lost||[])if(!F.shGot.includes(s.i))t.push([s.g.position.x,s.g.position.z]);}
-  if(F.pk===1){if(F.pkGot.length>=8)t.push(NP('ottilie'));else pickups.forEach(p=>{if(p.kind==='pumpkin')t.push([p.g.position.x,p.g.position.z]);});}
+  if(F.kb===1){if(F.pkGot.length>=8)t.push(NP('ottilie'));else pickups.forEach(p=>{if(p.kind==='pumpkin')t.push([p.g.position.x,p.g.position.z]);});}
   if(F.wb===1){if(F.mini.every(Boolean))t.push(NP('rabea'));else for(const m of WORLD.minis||[])if(m.e.hp>0)t.push([m.e.g.position.x,m.e.g.position.z]);}
   if(F.sig===1){if(F.sigL.length>=5)t.push(NP('bernd'));else WT.forEach((w,i)=>{if(!F.sigL.includes(i))t.push(w);});}
   if(F.lh===1)t.push(NP('fiete'));if(F.lh===2)t.push(NP('hella'));

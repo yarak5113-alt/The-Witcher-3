@@ -212,8 +212,8 @@ function tiVictory(b){TI.dead=.001;F.tiK=(F.tiK|0)+1;const first=F.c6===1;flash(
     [N.nar,'Das grüne Auge schließt sich. Der Titan kippt nach hinten, langsam, so langsam, als hätte die Welt Zeit für ihn, und versinkt im Wolkenmeer. Aus seiner Brust steigt ein Stern auf und fliegt davon, hinauf zu den anderen.'],
     [N2.or,'Ein Stern. Tausend Jahre hat er ihn in der Brust getragen. Sieh nur, wie er fliegt …'],[N2.or,'… und sieh dir den Himmel an, Fennick. Da oben fehlen welche. Viele. Geh zu Vega in die Sternenakademie, wenn wir unten sind.'],[N.fen,'Kann ich jetzt runter? Mir ist ein bisschen schlecht.'],
     [N2.or,'In der Mitte der Insel. Ich fange dich auf. Wahrscheinlich.']]:[[N.nar,'Der Titan sinkt wieder in die Wolken. Er schnarcht schon, bevor er ganz unten ist.']],()=>save()),1600);}
-function tiEpilog(){F.c6=2;grant(6000,3000,'Kapitel 7 abgeschlossen: Der Titan hinter dem Berg');updHUD();
-  setTimeout(()=>{if(typeof questBanner==='function')questBanner('Neue Hauptquest','Der Sternenfresser');dialog([[N.nar,'Grauwacht schläft unter den Wolken, das grüne Auge fest geschlossen. Über dem Wachberg leuchtet für eine Nacht ein neuer Stern.'],[N.nar,'In der nächsten Nacht ist er verschwunden. Und mit ihm drei andere.']],()=>{toast('Neue Hauptquest: Der Sternenfresser');save();});},2500);}
+function tiEpilog(){F.c6=2;grant(6000,3000,'Kapitel 6 abgeschlossen: Der Titan hinter dem Berg');updHUD();
+  setTimeout(()=>{if(typeof questBanner==='function')questBanner('Neue Hauptquest · Kapitel 7','Der Leviathan');dialog([[N.nar,'Grauwacht schläft unter den Wolken, das grüne Auge fest geschlossen. Über dem Wachberg leuchtet für eine Nacht ein neuer Stern.'],[N.nar,'Am nächsten Morgen klopft ein Bote aus Krötenhafen an, ganz im Osten am Krötensee. Klitschnass und weiß wie Kreide.'],['Bote','Im See ist etwas aufgetaucht, so lang wie ein Dorf! Es frisst Boote! Hafenmeisterin Gesine bittet um Hilfe!'],[N.fen,'Ein Seeungeheuer. Natürlich.']],()=>{toast('Neue Hauptquest: Der Leviathan');save();});},2500);}
 function tiDeadTick(dt){if(!TI.dead||!TI.tg)return;TI.dead+=dt;const k=Math.min(1,TI.dead/10);TI.tg.position.y=TY-160*k*k;TI.tg.rotation.x=-.45*k;TI.tg.rotation.z=.15*k;tiLids(TI.N,Math.min(1,TI.dead/2));
   if(TI.coreGl)TI.coreGl.scale.setScalar(14+TI.dead*6);if(TI.dead<10&&Math.random()<dt*10)burst(new THREE.Vector3(TI.X+R(-50,50),R(-20,40),TZ+R(-15,15)),Math.random()<.5?0xffffff:0xbff0ff);
   if(TI.dead<10&&Math.random()<dt*1.5){CB.shake=Math.max(CB.shake,.5);sfx('rumble');}}
@@ -226,7 +226,7 @@ function skyTick(dt){tiFly(dt);if(!TI.on){if(player.pos.x>5000&&player.pos.x<600
     if(TI.intro>=6){TI.blink=Math.max(0,(TI.blink||0)-dt);tiLids(TI.N,TI.blink>0?Math.min(1,TI.blink):(time%6)<.15?1:0);}}}
 /* ---------- Questbuch, Marker, Kompass ---------- */
 function c6Obj(){if(F.c6===1)return player.lv<TI_LV?`Werde stark genug für den Titanen (Stufe ${player.lv}/${TI_LV}), dann geh zu Orlo am Runentor.`:'Geh zu Meister Orlo am Runentor. Er schießt dich in den Himmel, zum Titanen.';return'Grauwacht schläft unter den Wolken.';}
-{const _ql=questList;questList=function(){const q=_ql();if(F.c6>=1)q.splice(1,0,{t:'Der Titan hinter dem Berg',tag:'Hauptquest · Kapitel 7',done:F.c6>=2,d:c6Obj()});return q;};}
+{const _ql=questList;questList=function(){const q=_ql();if(F.c6>=1)q.splice(1,0,{t:'Der Titan hinter dem Berg',tag:'Hauptquest · Kapitel 6',done:F.c6>=2,d:c6Obj()});return q;};}
 {const _mf=markFor;markFor=function(id){if(id==='orlo'&&F.c6===1)return'!';return _mf(id);};}
 {const _qt=questTargets;questTargets=function(){const tq=trackedQ(),t6=F.c6===1?[[RTOR.x,RTOR.z]]:[];if(tq&&tq.t==='Der Titan hinter dem Berg')return t6;const t=_qt();if(!tq)t.push(...t6);return t;};}
 ANIM.titan=dt=>{owTick(dt);tiIntro(dt);if(TI.on)tiFx(dt);if(state!=='play'){if(TI.on&&TI.N&&TI.f&&!TI.dead){tiFist('L',dt);tiFist('R',dt);}if(TI.dead)tiDeadTick(dt);return;}skyTick(dt);};

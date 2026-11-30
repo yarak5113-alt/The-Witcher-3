@@ -14,7 +14,7 @@ RAR.push({n:'Elementar',c:'#ff6a1a',h:0xff6a1a,a:5,m:4.6},{n:'Kosmisch',c:'#5af0
 const N8={qu:'Bürgermeister Quirin',bd:'Vorsteher Brandolf Aschenbart',hi:'Schmiedin Hilde Rußhand'};
 /* Freischaltung der späteren Kapitel (ältere Spielstände behalten ihren Fortschritt) */
 function bergOpen(){return(F.pk|0)>=6||(F.c5|0)>0||(F.c4|0)>=5;}
-function sfOpen(){return(F.c6|0)>=2||(F.c4|0)>0;}
+function sfOpen(){return(F.lev|0)>=4||(F.c4|0)>0;}/* v4.2: Kapitel 8 nach dem Leviathan */
 /* ---------- Räume in Aschwend ---------- */
 irRoom({id:'vorsteher',name:'Haus des Vorstehers',w:14,d:12,h:6,fog:'#2a1a12',wall:IRT.ashwall,floor:IRT.planks,
   deco:(R_,g)=>{R_.fire=irFire(R_,g,0,-5.4,0,0xff6a20);irTable(R_,g,0,-.5,3,1.6);for(const s of[-1,1])irChair(g,s*1.9,-.5,s>0?-PI/2:PI/2);
@@ -92,7 +92,7 @@ function talkHildeEsse(){const n=N8.hi;
       [n,'Es gibt noch drei Teile: Krone, Klinge und Herz. Dafür brauche ich Glutherzen. Drei Glutwächter streifen durchs verbrannte Viertel, die tragen welche. Bring sie mir.']],
       ()=>{F.pk=6;F.agEl.robe=1;addItem(elemItem('robe'));flash('#ff6a1a',.6);sfx('levelup');
         grant(Math.round(xpNeed(player.lv)*1.2),3000,'Kapitel 4 abgeschlossen: Der Pakt von Aschwend');
-        setTimeout(()=>dialog([[N8.bd,'(ruft von der Tür) Fuchs! Das Feuer brennt. Aber eben kam ein Bote aus Krötenhafen, ganz im Osten am Krötensee. Klitschnass und weiß wie Kreide.'],[N8.bd,'Er sagt, im See ist etwas aufgetaucht, so lang wie ein Dorf. Es frisst Boote. Hafenmeisterin Gesine bittet um Hilfe.'],[N.fen,'Ein Seeungeheuer. Natürlich.']],()=>{if(typeof questBanner==='function')questBanner('Neue Hauptquest · Kapitel 5','Der Leviathan');toast('Neue Hauptquest: Der Leviathan');save();updHUD();}),1200);});return;}
+        setTimeout(()=>dialog([[N8.bd,'(ruft von der Tür) Fuchs! Das Feuer brennt. Aber der Wachberg brummt im Schlaf, lauter als sonst. Wichtel Pumpernickel aus der Wichtelschenke am Fuß des Berges fragt nach dir.'],[N8.bd,'Er sagt, im Berg hat sich etwas geöffnet. Ein Auge.'],[N.fen,'Ein Berg mit Auge. Natürlich.']],()=>{if(typeof questBanner==='function')questBanner('Neue Hauptquest · Kapitel 5','Das Auge im Berg');toast('Neue Hauptquest: Das Auge im Berg');save();updHUD();}),1200);});return;}
   if(F.pk<5){dialog(say(n,'Die Kapelle ist kalt. Ohne Paktfeuer schmiede ich hier gar nichts.'));return;}
   const left=Object.keys(EL_SET).filter(s=>!F.agEl[s]);
   if(!left.length){dialog(say(n,'Alle vier Teile. Wenn du die zusammen trägst, brennt alles, was du triffst. Und jetzt raus, ich hab zu tun.'));return;}

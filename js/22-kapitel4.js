@@ -7,7 +7,7 @@
 {const _ff=freshFlags;freshFlags=function(){return Object.assign(_ff(),{c4:0,lr:[],skK:0});};F=freshFlags();}
 const N4={ve:'Astronomin Vega',fb:'Eremit Frostbart',ni:'Nimmersatt, der Sternenfresser',mo:'Mott, der Sternzähler'};
 const SK={on:false,x:3400,built:false,list:[],gates:[],stage:0,marks:[],eT:0,amb:2},SKB={x0:3353,x1:3447,z0:-244,z1:-2};
-const STAIR={x:-1080,z:-1150},SK_LV=46;
+const STAIR={x:-1080,z:-1150},SK_LV=55;
 const RISSE=[{n:'Rissbewahrer Grumm',ort:'im Pilzwald',x:-1000,z:-300,k:'golem',say:'Hier riecht es nach Pilzen und nach Angst. Ich mag beides.'},
   {n:'Rissbewahrerin Sela',ort:'bei Krötenhafen',x:1100,z:-400,k:'knight',say:'Der Meister hat Hunger. Und wenn der Meister Hunger hat, essen wir mit.'},
   {n:'Rissbewahrer Hohl',ort:'in den Südwiesen',x:-700,z:500,k:'skel',say:'Hinter mir ist nichts. Gar nichts. Willst du mal reinschauen?'}];

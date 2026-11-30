@@ -28,7 +28,7 @@ function c8Obj(){switch(F.c8|0){case 1:return'Steig auf Sols Dach den Sonnenstra
   if((F.c8|0)>=6&&Object.keys(F.goEl||{}).length<4)q.push({t:'Die Rüstung des Morgenrots',tag:'Nebenquest · Aurelia',done:false,d:`Sol schmiedet aus 1 Sonnensplitter und 8 Albtraumsplittern je ein göttliches Teil (${Object.keys(F.goEl||{}).length}/4). Sonnensplitter gibt es für wiederholte Prüfungen, Albtraumsplitter an der Traumpforte.`});return q;};}
 {const _qt=questTargets;questTargets=function(){const tq=trackedQ();const c=F.c8|0;if(tq&&tq.t==='Die Sonnenfratze'){if(c===1)return[[SOB.x,SOB.z]];return[];}return _qt();};}
 {const _mf=markFor;markFor=function(id){if(id==='sol'&&solReady()&&player.lv>=SO_LV&&!(F.c8|0))return'!';if(id==='aurora'&&((F.c8|0)===2||(F.c8|0)===3&&soAll()||(F.c8|0)>=6))return'!';return _mf(id);};}
-const solReady=()=>(F.c4|0)>=5&&(F.ol|0)>=4;
+const solReady=()=>false;/* v4.2: Kapitel 11 entfernt */
 const soAll=()=>{const s=so8();return!!(s.glut&&s.spiegel&&s.licht);};
 {const _ts=talkSol;talkSol=function(){const c=F.c8|0;
   if(solReady()&&!c){if(player.lv<SO_LV){dialog([[N8S.sol,'Mmh … mir ist so komisch im Gesicht. Wie ein Schatten, der kitzelt.'],[N8S.sol,`Komm wieder, wenn du stärker bist, kleiner Zauberer. Stufe ${SO_LV}. Ich hab da so ein Gefühl.`]]);return;}
@@ -183,4 +183,4 @@ function sfFreed(R_){if(SF.sol)return;const sb=sunBeast('happy',2.2,false);sb.g.
       if(typeof agBanner==='function')agBanner('GÖTTLICH','Harnisch des Morgenrots','#fff2a8',4);save();
       setTimeout(()=>{if(SF.sol){world.remove(SF.sol.g);SF.sol=null;}const E=$('end');if(!E)return;E.querySelector('h1').textContent='Für immer Morgen';
         E.querySelector('p').textContent='Sol Glutbart scheint wieder mit seinem eigenen Gesicht. In Butterbühl stehen die Leute früher auf als sonst, nur um ihm zuzusehen. Und Fennick? Der hat jetzt einen Harnisch aus Morgenrot und einen Sonnenbrand.';E.hidden=false;state='menu';},2500);});}
-MAP_POI.push(['Sonnenstrahl (Kapitel 11)',SOB.x,SOB.z,'city']);
+if(0)MAP_POI.push(['Sonnenstrahl (Kapitel 11)',SOB.x,SOB.z,'city']);

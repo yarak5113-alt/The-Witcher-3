@@ -1,17 +1,18 @@
 /* Der Fluch der Sonnenfratze — 52-leviathan.js. Alle Dateien teilen sich den globalen Gültigkeitsbereich und werden in der Reihenfolge aus index.html geladen. */
 /* ===== Kapitel 5: Der Leviathan =====
-   Nach dem Pakt von Aschwend (ab Stufe 36): Im Krötensee bei Krötenhafen ist eine Seeschlange aufgetaucht, so lang wie ein Dorf. Sie frisst Boote.
+   Nach dem Bergtitan (ab Stufe 48, Kapitel 7): Im Krötensee bei Krötenhafen ist eine Seeschlange aufgetaucht, so lang wie ein Dorf. Sie frisst Boote.
    F.lev: 0 offen (nach F.pk>=6: nach Krötenhafen) · 1 drei Leuchtfeuer am Ufer entzünden (F.levF.a/b/c, jedes lockt Ertrunkene an)
           · 2 der Leviathan steigt auf: vom Steg aufs Floß · 3 besiegt, zurück zu Hafenmeisterin Gesine · 4 fertig, danach öffnet der Wachberg sein Auge (Kapitel 6).
    Kampf im Raum „tiefsee“: rundes Floß auf offenem Wasser, der Kopf taucht rundherum auf. Biss quer übers Floß, Flutwelle, Wasserstrahl,
    Abtauchen (der Schatten jagt dich, dann bricht er von unten durch), Fangarme am Floßrand, im letzten Drittel Trümmerregen.
    Modelle: leviathan (Kopf mit Hals und Kiefer „jaw“), lev_arm (Fangarm), lev_bogen (Körperbogen). */
-const LEV_LV=36,N10={ge:'Hafenmeisterin Gesine',lev:'Der Leviathan'};
+function levOpen(){return(F.c6|0)>=2||(F.lev|0)>0;}/* v4.2: Kapitel 7, nach dem Bergtitan */
+const LEV_LV=48,N10={ge:'Hafenmeisterin Gesine',lev:'Der Leviathan'};
 CHAP.splice(CHAP.indexOf('Das Auge im Berg'),0,'Der Leviathan');
 {const _ff=freshFlags;freshFlags=function(){return Object.assign(_ff(),{lev:0,levF:{}});};}
 Object.assign(NPC_MDL,{gesine:'npc_frau'});
-/* Der Wachberg öffnet sich erst nach dem Leviathan (alte Spielstände, die schon im Berg sind, behalten ihren Fortschritt) */
-bergOpen=function(){return(F.lev|0)>=4||(F.c5|0)>0||(F.c4|0)>=5;};
+/* v4.2: Der Wachberg öffnet sich wieder direkt nach dem Pakt (Kapitel 5), der Leviathan kommt nach dem Titan (Kapitel 7). */
+bergOpen=function(){return(F.pk|0)>=6||(F.c5|0)>0||(F.c4|0)>=5||(F.lev|0)>=4;};
 const levD=f=>Math.max(1,Math.ceil(player.maxHp*f))/(1+player.lv*.035);
 const LEV={e:null,arms:[],coils:[],waves:[],beam:null,shadow:null,won:0,adds:[],spot:null};
 const levF=()=>F.levF||(F.levF={});
@@ -23,31 +24,31 @@ function levDock(){const s=levShore(1.63,6);return{x:s.x,z:s.z,sx:s.x+6};}
 function levObj(){switch(F.lev|0){case 0:return player.lv<LEV_LV?`Werde stark genug für Krötenhafen (Stufe ${player.lv}/${LEV_LV}).`:'In Krötenhafen am Krötensee frisst etwas Boote. Sprich mit Hafenmeisterin Gesine.';
   case 1:{const f=levF();return`Entzünde die drei Leuchtfeuer am Krötensee: ${LEVB.map(b=>(f[b.id]?'✓ ':'○ ')+b.n.replace('Leuchtfeuer ','')).join(', ')}.`;}
   case 2:return'Der Leviathan ist aufgetaucht! Geh zum leuchtenden Ring am Seeufer bei Krötenhafen und steig aufs Floß.';case 3:return'Erzähl Hafenmeisterin Gesine vom Sieg.';}return'Der Krötensee ist still. Und im Südwesten hat der Wachberg ein Auge geöffnet.';}
-{const _ql=questList;questList=function(){const q=_ql();if((F.pk|0)>=6&&!((F.c5|0)>0&&!(F.lev|0)))q.splice(0,0,{t:'Der Leviathan',tag:'Hauptquest · Kapitel 5',done:(F.lev|0)>=4,d:levObj()});return q;};}
+{const _ql=questList;questList=function(){const q=_ql();if(levOpen())q.splice(0,0,{t:'Der Leviathan',tag:'Hauptquest · Kapitel 7',done:(F.lev|0)>=4,d:levObj()});return q;};}
 {const _qt=questTargets;questTargets=function(){const tq=trackedQ();if(tq&&tq.t==='Der Leviathan'){const c=F.lev|0;
     if(c===0||c===3)return npcs.gesine?[[npcs.gesine.g.position.x,npcs.gesine.g.position.z]]:[];if(c===1)return LEVB.filter(b=>!levF()[b.id]).map(b=>[b.x,b.z]);if(c===2){const d=levDock();return[[d.x,d.z]];}return[];}return _qt();};}
-{const _mf=markFor;markFor=function(id){if(id==='gesine'&&(F.pk|0)>=6&&(((F.lev|0)===0&&player.lv>=LEV_LV)||(F.lev|0)===3))return'!';return _mf(id);};}
+{const _mf=markFor;markFor=function(id){if(id==='gesine'&&levOpen()&&(((F.lev|0)===0&&player.lv>=LEV_LV)||(F.lev|0)===3))return'!';return _mf(id);};}
 function talkGesine(){const n=N10.ge,c=F.lev|0;
-  if((F.pk|0)<6){dialog(say(n,'Krötenhafen! Fisch, Frösche, Fiete. Mehr gibt es hier nicht. Zum Glück.'));return;}
-  if(!c){if(player.lv<LEV_LV){dialog([[n,'Du kommst aus Aschwend? Dann weißt du, wie sich Angst anfühlt. Hier ist es gerade genauso.'],[n,`Da draußen im See ist etwas, so lang wie ein Dorf. Komm mit Stufe ${LEV_LV} wieder, sonst bist du nur ein Happen.`]]);return;}
-    dialog([[n,'Fennick? Der aus Aschwend? Den Göttern sei Dank. Oder den Kröten. Hauptsache, du bist da.'],[N.fen,'Was ist passiert?'],
-      [n,'Seit das Paktfeuer wieder brennt, ist der Krötensee unruhig. Vorgestern ist ein Kopf aufgetaucht, so groß wie ein Haus. Mit Zähnen wie Zaunpfähle.'],
+  if(!levOpen()){dialog(say(n,'Krötenhafen! Fisch, Frösche, Fiete. Mehr gibt es hier nicht. Zum Glück.'));return;}
+  if(!c){if(player.lv<LEV_LV){dialog([[n,'Du bist der, der den Titan schlafen gelegt hat? Dann weißt du, wie sich Angst anfühlt. Hier ist es gerade genauso.'],[n,`Da draußen im See ist etwas, so lang wie ein Dorf. Komm mit Stufe ${LEV_LV} wieder, sonst bist du nur ein Happen.`]]);return;}
+    dialog([[n,'Fennick? Der Titanenbezwinger? Den Göttern sei Dank. Oder den Kröten. Hauptsache, du bist da.'],[N.fen,'Was ist passiert?'],
+      [n,'Seit der Titan hinter dem Berg gewütet hat, ist der Krötensee unruhig. Vorgestern ist ein Kopf aufgetaucht, so groß wie ein Haus. Mit Zähnen wie Zaunpfähle.'],
       [n,'Der Leviathan. Meine Großmutter hat von ihm erzählt: Er schläft unter dem See, seit der Wachberg schläft. Wenn einer aufwacht, wacht auch der andere auf.'],
       [n,'Er frisst Boote. Drei schon. Fietes Lieblingsboot auch, und Fiete redet seitdem nur noch mit seinen Fischen.'],
       [n,'Am Ufer stehen drei alte Leuchtfeuer. Brennen alle drei, kommt der Leviathan an die Oberfläche. Dann kann man ihn stellen. Aber die Ertrunkenen hüten die Feuer.'],
-      [N.fen,'Ertrunkene. Natürlich.']],()=>{F.lev=1;F.levF=F.levF||{};toast('Kapitel 5: Der Leviathan');if(typeof agBanner==='function')agBanner('KAPITEL 5','Der Leviathan','#5af0e8',3.5);levBuild();save();});return;}
+      [N.fen,'Ertrunkene. Natürlich.']],()=>{F.lev=1;F.levF=F.levF||{};toast('Kapitel 7: Der Leviathan');if(typeof agBanner==='function')agBanner('KAPITEL 7','Der Leviathan','#5af0e8',3.5);levBuild();save();});return;}
   if(c===1||c===2){dialog(say(n,levObj()));return;}
   if(c===3){dialog([[n,'Er ist weg? Wirklich weg? Fiete! FIETE! Komm raus, der Leviathan ist weg!'],[N.nar,'Aus einer Hütte kommt ein alter Fischer, sieht auf den stillen See und fängt an zu weinen. Dann zu lachen. Dann beides.'],
       [n,'Nimm das. Eine Schuppe von ihm, sie lag heute Morgen am Steg. Sie glänzt, als hätte sie den ganzen See getrunken.'],
       [n,'Aber Fennick … als er unterging, hat im Südwesten der Boden gezittert. Die Wichtel in der Schenke „Zum Gezinkten Ass“ sagen, der Wachberg hat ein Auge aufgemacht.'],
       [N.fen,'Ein Berg. Mit einem Auge. Natürlich.']],()=>{F.lev=4;const it=makeItem(11,4,'amu');it.name='Leviathanschuppe';it.st.def=(it.st.def||0)+6;addItem(it);
-        grant(Math.round(xpNeed(player.lv)*1.4),4000,'Kapitel 5 abgeschlossen: Der Leviathan');if(typeof agBanner==='function')agBanner('KAPITEL 5 GESCHAFFT','Der Leviathan','#5af0e8',3.5);
-        setTimeout(()=>{if(typeof questBanner==='function')questBanner('Neue Hauptquest · Kapitel 6','Das Auge im Berg');toast('Neue Hauptquest: Das Auge im Berg');},4000);save();});return;}
+        grant(Math.round(xpNeed(player.lv)*1.4),4000,'Kapitel 7 abgeschlossen: Der Leviathan');if(typeof agBanner==='function')agBanner('KAPITEL 7 GESCHAFFT','Der Leviathan','#5af0e8',3.5);
+        setTimeout(()=>{if(typeof questBanner==='function')questBanner('Neue Hauptquest · Kapitel 8','Der Sternenfresser');toast('Neue Hauptquest: Der Sternenfresser. Astronomin Vega an der Sternenakademie zählt die Sterne, und es werden weniger.');},4000);save();});return;}
   dialog(say(n,'Der See ist still. Fiete fischt wieder. Alles gut.'));}
 /* ---------- Welt: Gesine, Leuchtfeuer, Steg ---------- */
 function levNpc(){const dk=levDock();const v=namedVillager(dk.sx+12,dk.z+12,190,1.2);npc('gesine',N10.ge,v,()=>talkGesine());}
 function levBuild(){for(const o of LEV.world||[])world.remove(o);LEV.world=[];const dk=levDock();
-  if((F.pk|0)<6)return;
+  if(!levOpen())return;
   for(const b of LEVB){const y=H(b.x,b.z),gy=isFinite(y)?y:0,g=new THREE.Group();g.position.set(b.x,gy,b.z);world.add(g);LEV.world.push(g);
     P(G.cyl,stM(),g,0,1.5,0,1.1,3,1.1);P(G.cyl,stM(),g,0,3.2,0,1.4,.4,1.4);const lit=!!levF()[b.id];
     const f=glow(lit?0xffb040:0x3a4a5a,lit?6:2);f.position.y=4.2;g.add(f);b.g=g;b.f=f;
@@ -146,4 +147,4 @@ function levWin(){for(const o of LEV.arms)if(o.hp>0){o.hp=0;world.remove(o.g);}L
   setTimeout(()=>{LEV.e=null;LEV.won=0;if(activeBoss&&activeBoss.kind==='lev'){activeBoss=null;$('boss').hidden=true;}
     dialog([[N.nar,'Der Leviathan bäumt sich ein letztes Mal auf. Dann sinkt er, langsam, wie ein Baum, der fällt. Das Wasser schließt sich über ihm, und der See wird still.'],[N.fen,'Ruh dich aus, Großer. Du hast lange genug geschlafen. Äh, nein. Andersrum.']],
       ()=>{dropItem(makeItem(11,4),IR.rooms.tiefsee.x,IR.rooms.tiefsee.z);toast('Geh zurück zu Hafenmeisterin Gesine.');save();});},1500);}
-MAP_POI.push(['Krötensee (Kapitel 5)',LK[0],LK[1],'danger']);
+MAP_POI.push(['Krötensee (Kapitel 7)',LK[0],LK[1],'danger']);

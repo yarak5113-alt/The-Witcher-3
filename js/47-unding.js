@@ -4,7 +4,7 @@
    F.ud: 1 Wirrstellen untersuchen (F.udW.a/b/c) · 2 Riss offen · 3 Unding besiegt, zurück zu Vega · 4 Kapitel fertig.
    Jede Wirrstelle gibt ein Teil der Kosmischen Rüstung (Sternenwirker), das Unding das letzte. Wer schon Teile aus der Esse hat, bekommt Sternenkerne.
    Bosskampf im Raum „riss“: Würfel, die abprallen, Augenstrahl, kippendes Schachbrett, Platztausch, Kopfstand der Kamera, Spiegelundinge. */
-const UD_LV=47,N9={ud:'Das Unding',mini:'Undingchen'};
+const UD_LV=62,N9={ud:'Das Unding',mini:'Undingchen'};
 CHAP.splice(CHAP.indexOf('Die Sonnenfratze'),0,'Das Unding');
 {const _ff=freshFlags;freshFlags=function(){return Object.assign(_ff(),{ud:0,udW:{}});};}
 const udD=f=>Math.max(1,Math.ceil(player.maxHp*f))/(1+player.lv*.035);

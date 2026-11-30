@@ -8,7 +8,7 @@
    Gegner: Aschenbürger (taumeln bei Treffern), Aschenritter (lassen sich nicht unterbrechen, Doppelschlag), der Glöckner (Boss).
    Mit Glutasche kauft man bei der Kerzenfrau Glutflaschen und einzigartige Ausrüstung. Modelle aus Blender: aschhaus, kapelle, glutstein, aschtor, a_buerger, a_ritter, gloeckner. */
 {const _ff=freshFlags;freshFlags=function(){return Object.assign(_ff(),{agA:0,agM:3,agF:3,agCp:0,agLit:0,agB:0,agP:null,agBuy:{}});};F=freshFlags();}
-const AG_LV=35,VC={x:450,z:-1140},VR=90,AG_SAFE={lx:0,lz:60,r:30};
+const AG_LV=30,VC={x:450,z:-1140},VR=90,AG_SAFE={lx:0,lz:60,r:30};
 /* kleiner fester Zufall, damit das Dorf bei jedem Spieler gleich aussieht */
 function agRnd(seed){let s=seed;return()=>(s=(s*16807)%2147483647)/2147483647;}
 function agInSafe(x,z,pad=0){return Math.hypot(x-VC.x-AG_SAFE.lx,z-VC.z-AG_SAFE.lz)<AG_SAFE.r+pad;}

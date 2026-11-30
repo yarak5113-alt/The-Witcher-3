@@ -6,7 +6,7 @@
    F.ol: 1 Hermes getroffen · 2 Zeus hat gesprochen (Prüfungen offen, F.olG.ares/poseidon/hades) · 3 alle drei besiegt · 4 Zeus besiegt, Kapitel fertig.
    Göttergaben (F.olG): Zorn des Ares (mehr Schaden, noch mehr bei wenig Leben), Gezeitenschild des Poseidon (alle 12 s halber Schaden),
    Seelenernte des Hades (Heilung bei jedem Sieg), Donnerkeil des Zeus (Volltreffer rufen einen Blitz), dazu die Flügelsandalen des Hermes. */
-const OL_LV=48,NG={ze:'Zeus',ar:'Ares',po:'Poseidon',ha:'Hades',he:'Hermes'};
+const OL_LV=70,NG={ze:'Zeus',ar:'Ares',po:'Poseidon',ha:'Hades',he:'Hermes'};
 CHAP.splice(CHAP.indexOf('Die Sonnenfratze'),0,'Der Zorn des Olymp');
 {const _ff=freshFlags;freshFlags=function(){return Object.assign(_ff(),{ol:0,olG:{}});};}
 Object.assign(NPC_MDL,{hermes:'npc_hermes',hermes_ol:'npc_hermes',zeus_ol:'gott_zeus'});
