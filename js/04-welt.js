@@ -118,7 +118,7 @@ function buildTerrain(){const tm=vc({map:T.terr(300)});const c=new THREE.Color()
   for(let i=0;i<1200;i++){const x=R(-1400,1400),z=R(-1400,1400),y=H(x,z);if(!isFinite(y)||Math.hypot(x,z)<290)continue;const s=R(.6,3.2);rocks.push([x,y,z,s,s*R(.5,.9),s,R(0,6),R(0,1)]);if(s>1.5)props.push({x,z,r:s*.8});}
   inst(G.dode,M('rock',()=>lam({map:T.stone(1),color:0x9a90a8})),rocks);
   const meadow=(x,z)=>Math.hypot(x,z)>300&&Math.hypot(x+825,z+175)>425&&Math.hypot(x-900,z-75)>350&&Math.hypot(x,z-950)>500&&z>-750&&!(Math.abs(x)<14);
-  for(let i=0;i<2200;i++){const x=R(-1400,1400),z=R(-750,1400);if(!meadow(x,z)||wet(x,z))continue;const y=H(x,z),s=R(.8,1.7);trunks.push([x,y+2*s,z,.35*s,4*s,.35*s]);crowns.push([x,y+5*s,z,2.2*s,2*s,2.2*s,R(0,6)]);
+  for(let i=0;i<2200;i++){const x=R(-1400,1400),z=R(-750,1400);if(!meadow(x,z)||wet(x,z)||cityBlocked(x,z))continue;const y=H(x,z),s=R(.8,1.7);trunks.push([x,y+2*s,z,.35*s,4*s,.35*s]);crowns.push([x,y+5*s,z,2.2*s,2*s,2.2*s,R(0,6)]);
     ccol.push(new THREE.Color().setHSL([.92,.08,.48,.8,.13][i%5],.75,.55).getHex());props.push({x,z,r:.6*s});}
   inst(G.cyl,M('trunkM',()=>lam({map:T.bark(1,2)})),trunks);inst(G.sph,M('crownM',()=>lam({map:T.bush(1),color:0xffffff})),crowns,ccol);
   for(let k=0;k<34;k++){let x,z;do{x=R(-1300,1300);z=R(-700,1300);}while(Math.hypot(x,z)<320);points(60,()=>{const a=R(0,TAU),r=R(0,14);return[x+Math.sin(a)*r,H(x+Math.sin(a)*r,z+Math.cos(a)*r)+.5,z+Math.cos(a)*r];},[0xff5ab0,0xffd040,0x7a8aff][Math.random()*3|0],1.2);}

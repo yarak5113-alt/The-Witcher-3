@@ -64,7 +64,7 @@ function talkBrikka(){const n='Zwergin Brikka',s=cqS('nest');
 
 /* ===================== ⚑ DIE DÖSBUCHT ===================== */
 /* Die Lagune: ein neuer, seichter See am Westrand (Wasser, Schilf und Angeln kommen vom Seen-System) */
-const DB={L:[-1370,800,150],li:LAKES.length,pl:[],light:null,beam:null,flags:[]};LAKES.push(DB.L);LAKE_L=null;
+const DB={L:[-1385,800,195],li:LAKES.length,pl:[],light:null,beam:null,flags:[]};LAKES.push(DB.L);LAKE_L=null;
 REG.push({n:'Die Dösbucht',x:-1330,z:800,r:235,top:'#1e6ae0',mid:'#6ad0ff',bot:'#fff0c8',sc:'#fffbe8',sp:.25,st:0,fog:'#a0e4f0',fn:120,ff:480,gr:[.13,.42,.66]});
 {const r=REG[REG.length-1];for(const k of['top','mid','bot','sc','fog'])r['c'+k]=new THREE.Color(r[k]);}
 REGSTR.push({hp:4.5,dm:2,sp:1.15,rw:3});
@@ -90,11 +90,11 @@ function dbHouse(g,x,z,y,i,face){const h=new THREE.Group();h.position.set(x,y,z)
   const l=glow(0xffc870,1.4);l.position.set(1.9,2.6,2.3);h.add(l);}
 function dbBunting(g,a,b,y,n){const dx=b[0]-a[0],dz=b[1]-a[1],cols=[0xff5a5a,0xffd040,0x3ad8c8,0x8a7aff];
   for(let k=0;k<n;k++){const t=(k+.5)/n,sag=Math.sin(t*PI)*.8;const f=P(G.cone4,M('dbBunt'+k%4,()=>lam({color:cols[k%4],side:THREE.DoubleSide})),g,a[0]+dx*t,y-sag,a[1]+dz*t,.3,.5,.05);f.rotation.x=PI;f.rotation.y=Math.atan2(dx,dz);}}
-const DBC=[-1200,800];
+const DBC=[-1180,800];/* v4.5.1: Lagune größer, Stadt direkt am Ufer */
 const DBQ=cqDef({id:'bucht',n:'Die Dösbucht',shN:'der Dösbucht',tag:'Lagune am Westrand',x:DBC[0],z:DBC[1],r:100,res:120,lv:45,gold:9000,col:0x3ad8c8,hold:60,sh:[60,0],
   giver:'ebba',giverN:'Hafenwirtin Ebba am Ostweg zur Bucht',bossN:'Kapitänin Krake-Kora',bossHp:8,bossAt:[22,0],fl:[30,-6],pdK:8,dmg:3,
   open:()=>(F.c6|0)>=2||nhLater(7),
-  camps:[{n:'Das Wrack',x:-82,z:128,e:[['s',0,0],['s',3,2],['s',-3,3],['sc',0,-4]]},{n:'Der Leuchtturm',x:-72,z:-122,e:[['s',0,0],['s',3,-2],['s',-3,2],['sc',2,4]]},
+  camps:[{n:'Das Wrack',x:-30,z:95,e:[['s',0,0],['s',3,2],['s',-3,3],['sc',0,-4]]},{n:'Der Leuchtturm',x:-37,z:-109,e:[['s',0,0],['s',3,-2],['s',-3,2],['sc',2,4]]},
     {n:'Der Stelzenmarkt',x:4,z:62,e:[['s',0,0],['s',4,2],['s',-4,1],['sc',0,5],['s',2,-4]]}],
   waves:[{at:3,e:[['s',6]]},{at:22,e:[['s',6],['sc',2]]},{at:42,e:[['s',7],['sc',3]]}],
   mk:(k,x,z)=>{if(k==='sc'){const e=knightE(x,z,true,1);e.name='Salzratten-Bootsmann';return e;}const e=goblinE(x,z,'gruen');const big=k==='boss';e.bs*=big?2.7:1.35;e.g.scale.setScalar(e.bs);e.r*=big?2.7:1.35;e.hitY*=big?2.7:1.35;
@@ -129,7 +129,7 @@ const DBQ=cqDef({id:'bucht',n:'Die Dösbucht',shN:'der Dösbucht',tag:'Lagune am
     for(let k=0;k<4;k++){const x=DBC[0]+4+k*7,z=DBC[1]+62;const y=cqGY(x,z);P(G.box,DBM.wood(),g,x,y+.6,z,4,1.2,2);const aw=P(G.box,DBM.wall(k+1),g,x,y+2.8,z,4.4,.12,2.6);aw.rotation.x=.2;
       for(const sx of[-1.9,1.9])P(G.cyl,DBM.dark(),g,x+sx,y+1.5,z-1,.08,3,.08);}
     /* Leuchtturm auf der Felsnase */
-    {const x=DBC[0]-72,z=DBC[1]-122,y=cqGY(x,z);const rk=M('dbRock',()=>lam({color:0x8a8a90,flatShading:true}));P(G.dode||G.oct,rk,g,x,y,z,7,4,7);
+    {const x=DBC[0]-53,z=DBC[1]-111,y=cqGY(x,z);const rk=M('dbRock',()=>lam({color:0x8a8a90,flatShading:true}));P(G.dode||G.oct,rk,g,x,y,z,7,4,7);
       for(let k=0;k<6;k++)P(G.cyl,k%2?M('dbWhite',()=>lam({color:0xf4f4f4})):M('dbRed',()=>lam({color:0xd03a2a})),g,x,y+3+k*2.2,z,1.8-k*.12,2.2,1.8-k*.12);
       P(G.cyl,M('dbLamp',()=>basic(0xfff2a0)),g,x,y+17,z,1.1,1.6,1.1);P(G.cone,M('dbRed',()=>lam({color:0xd03a2a})),g,x,y+18.6,z,1.4,1.6,1.4);props.push({x,z,r:2.6});
       const bm=new THREE.Mesh(new THREE.ConeGeometry(4,40,16,1,true),new THREE.MeshBasicMaterial({color:0xfff2a0,transparent:true,opacity:.16,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
@@ -140,7 +140,7 @@ const DBQ=cqDef({id:'bucht',n:'Die Dösbucht',shN:'der Dösbucht',tag:'Lagune am
       for(const[mz,mh]of[[3,16],[-3,13]]){P(G.cyl,DBM.dark(),sh,0,1.9+mh/2,mz,.32,mh,.32);for(let k=0;k<2;k++){const s=P(G.box,DBM.sail(),sh,0,5+k*4.6+(mh-13)*.5,mz+.4,7-k*1.6,3.8,.08);s.rotation.x=-.12;}}
       P(G.box,M(done?'rsFlagB':'dbFlagP',()=>lam({color:done?0x3a7aff:0x111111})),sh,1.1,19.2,3,2,1.2,.05);DB.ship=sh;}
     /* Wrack am Nordstrand */
-    {const x=DBC[0]-82,z=DBC[1]+128,y=cqGY(x,z);const wr=new THREE.Group();wr.position.set(x,y-1.2,z);wr.rotation.set(.25,-.8,.35);g.add(wr);
+    {const x=DBC[0]-48,z=DBC[1]+96,y=cqGY(x,z);const wr=new THREE.Group();wr.position.set(x,y-1.2,z);wr.rotation.set(.25,-.8,.35);g.add(wr);
       P(G.sph,M('dbHullW',()=>lam({color:0x4a3a2a})),wr,0,0,0,3.6,2,10);const m=P(G.cyl,DBM.dark(),wr,0,5,1,.3,10,.3);m.rotation.z=.5;P(G.box,DBM.sail(),wr,1.5,6,1,.08,3,3).rotation.z=.4;props.push({x,z,r:5});}
     /* Palmen */
     for(let i=0;i<34;i++){const a=R(-1.25,1.25),rr=lr+R(6,26);const x=lx+Math.cos(a)*rr,z=lz+Math.sin(a)*rr*1.05;if(x<lx+lr+34&&[0,-36,36].some(o=>Math.abs(z-lz-o)<10))continue;dbPalm(g,x,z,R(.9,1.25));}
@@ -174,7 +174,7 @@ function talkEbba(){const n='Hafenwirtin Ebba';if(cqS('bucht')>=5){dbTavern();re
       [n,'Eine Kobold-Schmugglerbande mit Schiff! Ihre Kapitänin heißt Krake-Kora. Sie haben das Wrack, den Leuchtturm und den Stelzenmarkt besetzt und schmuggeln irgendwas, das nach Tiefsee stinkt.'],
       [n,'Räum ihre drei Lager, versenk die Kapitänin, und stell am Hafenplatz unsere Fahne auf. Dann kommen alle zurück. Und du trinkst umsonst. Für immer.'],[N.fen,'Kokosgrog für immer. Abgemacht.']]}))return;
   cqTalkObj(DBQ,n);}
-{const _ba=buildAll;buildAll=function(...a){const r=_ba(...a);try{const x=DBC[0]+92,z=DBC[1]-3;/* v4.5: auf der neuen Hauptstraße */const v=namedVillager(x,z,180,1.15,v=>{P(G.cyl,M('ebbaS',()=>lam({color:0x3ad8c8})),v,0,2.25,0,.5,.18,.5);});
+{const _ba=buildAll;buildAll=function(...a){const r=_ba(...a);try{const x=DBC[0]+72,z=DBC[1]-3;/* v4.5: auf der neuen Hauptstraße */const v=namedVillager(x,z,180,1.15,v=>{P(G.cyl,M('ebbaS',()=>lam({color:0x3ad8c8})),v,0,2.25,0,.5,.18,.5);});
   npc('ebba','Hafenwirtin Ebba',v,()=>talkEbba());}catch(e){console.error(e);}return r;};}
 /* Der Leviathan beginnt erst nach der Dösbucht; der Titan-Epilog schickt jetzt in die Bucht */
 levOpen=function(){return(F.lev|0)>0||((F.c6|0)>=2&&cqS('bucht')>=5)||nhLater(7);};

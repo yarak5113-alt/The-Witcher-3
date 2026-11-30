@@ -21,8 +21,14 @@ const HS_PL=[0xf2d4a0,0xe8a890,0xa8d0d8,0xf4e2c0,0xd8b8d8,0xb8d8a8,0xf4c070,0xff
 const HS_SH=[0x2a7a8a,0x3a5aa8,0x8a3a2a,0x2a6a3a,0xd8a030,0x6a3a8a];
 /* Grundfläche in Weltkoordinaten (nur Drehungen in Vierteln) */
 function hsRect(o){const sw=Math.abs(Math.sin(o.ry))>.5;const hw=(sw?o.d:o.w)/2,hd=(sw?o.w:o.d)/2;return{x0:o.x-hw,x1:o.x+hw,z0:o.z-hd,z1:o.z+hd};}
-function hsBlocked(x,z,m=2.5){for(const o of HS.list){const r=hsRect(o);if(x>r.x0-m&&x<r.x1+m&&z>r.z0-m&&z<r.z1+m)return true;}return false;}
-function hsGround(o){const r=hsRect(o);let mn=1e9,mx=-1e9;for(let i=0;i<=4;i++)for(let j=0;j<=4;j++){const h=H(r.x0+(r.x1-r.x0)*i/4,r.z0+(r.z1-r.z0)*j/4);if(isFinite(h)){mn=Math.min(mn,h);mx=Math.max(mx,h);}}return[mn,mx];}
+function hsBlocked(x,z,m=2.5){for(const o of HS.list){const dx=x-o.x,dz=z-o.z;if(Math.abs(dx)>30||Math.abs(dz)>30)continue;const c=Math.cos(o.ry),sn=Math.sin(o.ry);
+  if(Math.abs(dx*c-dz*sn)<o.w/2+m&&Math.abs(dx*sn+dz*c)<o.d/2+m)return true;}return false;}
+function hsGround(o){const c=Math.cos(o.ry||0),sn=Math.sin(o.ry||0);let mn=1e9,mx=-1e9;for(let i=0;i<=4;i++)for(let j=0;j<=4;j++){const lx=(i/4-.5)*o.w,lz=(j/4-.5)*o.d;
+  const h=H(o.x+lx*c+lz*sn,o.z-lx*sn+lz*c);if(isFinite(h)){mn=Math.min(mn,h);mx=Math.max(mx,h);}}return[mn,mx];}
+/* Polarkoordinaten um die Lagunenmitte: t in Grad, 0 = Osten. Häuser schauen zum Wasser. */
+const hsPol=(r,t)=>{const a=t*PI/180;return[DB.L[0]+r*Math.cos(a),DB.L[1]+r*Math.sin(a)];};
+const hsFace=t=>{const a=t*PI/180;return Math.atan2(-Math.cos(a),-Math.sin(a));};
+const hsPolOf=(x,z)=>[Math.hypot(x-DB.L[0],z-DB.L[1]),Math.atan2(z-DB.L[1],x-DB.L[0])*180/PI];
 /* Rechteckiges Walmdach: erst skalieren, dann die Pyramide um 45° drehen */
 function hsHip(key,mat,gm,y,w,d,h,col){const m=new THREE.Matrix4().compose(new THREE.Vector3(0,y+h/2,0),new THREE.Quaternion(),new THREE.Vector3((w/2)/.707,h,(d/2)/.707));
   bpart(key,G.cone4,mat,new THREE.Matrix4().multiplyMatrices(gm,m),0,0,0,1,1,1,0,PI/4,0,col);}
@@ -82,7 +88,7 @@ function hsLager(o){const b=hsHouse(o);if(!b)return;const{gm,top}=b;
   for(let k=0;k<8;k++){const x=-o.w/2+2+hsR(0,o.w-4),z=o.d/2+hsR(1.5,4);bpart('hsCrate',G.box,HSM.wood(),gm,x,.55,z,1.1,1.1,1.1,0,hsR(0,1.5),0);}
   for(let k=0;k<5;k++){const x=-o.w/2+2+hsR(0,o.w-4),z=o.d/2+hsR(1.5,4);bpart('hsBarrel',G.cyl,M('dbBarrel',()=>lam({color:0x7a4a22})),gm,x,.7,z,.55,1.4,.55);}}
 /* Offene Fischhalle: Säulen, Dach, Tische mit Fang */
-function hsHalle(x,z,w,d){const o={x,z,w,d,ry:0};const[mn,mx]=hsGround(o);const y0=mx+.1,gm=bgroup(x,y0,z,0,0,0),ph=y0-mn+1.2;
+function hsHalle(x,z,w,d,ry=0){const o={x,z,w,d,ry};const[mn,mx]=hsGround(o);const y0=mx+.1,gm=bgroup(x,y0,z,0,ry,0),ph=y0-mn+1.2;
   bpart('hsPlinth',G.box,HSM.stone(),gm,0,.3-ph/2,0,w+1,ph,d+1,0,0,0,0xb0a494);
   for(let i=0;i<=4;i++)for(const s of[-1,1]){const cx=-w/2+i*w/4;bpart('hsCol',G.cyl,HSM.stoneR(),gm,cx,2.6,s*d/2,.38,4.6,.38,0,0,0,0xf4ead8);bpart('hsCap',G.box,HSM.trim(),gm,cx,5,s*d/2,.95,.3,.95);}
   bpart('hsCorn',G.box,HSM.trim(),gm,0,5.3,0,w+.8,.5,d+.8);hsHip('hsRoofH',HSM.roof(),gm,5.5,w+1.6,d+1.6,3.4);
@@ -102,26 +108,39 @@ function hsTurm(x,z,r,h){const[mn,mx]=hsGround({x,z,w:r*2,d:r*2,ry:0}),y0=mn,gm=
 function hsPave(x0,x1,z0,z1){const nx=Math.ceil((x1-x0)/3),nz=Math.ceil((z1-z0)/3);const g=new THREE.PlaneGeometry(x1-x0,z1-z0,nx,nz);g.rotateX(-PI/2);
   const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i)+(x0+x1)/2,z=p.getZ(i)+(z0+z1)/2;p.setY(i,H(x,z)+.16);}g.computeVertexNormals();
   const m=new THREE.Mesh(g,M('hsPave'+Math.round(x1-x0)+'_'+Math.round(z1-z0),()=>lam({map:tex('hsCob',128,128,hsCobble,(x1-x0)/5,(z1-z0)/5)})));m.position.set((x0+x1)/2,0,(z0+z1)/2);world.add(m);}
-/* Lageplan: einmal beim Laden festgelegt, damit Palmen ihm ausweichen können */
+/* Lageplan (v4.5.1): drei Häuserbögen direkt am Ufer, alle mit Blick aufs Wasser.
+   Bogen 1 steht an der Uferpromenade, Bogen 2 und 3 dahinter, getrennt durch gepflasterte Gassen.
+   Lücken bleiben für den Hafenplatz mit Hauptstraße (Mitte) und den Stelzenmarkt (Norden). */
+const HS_ARCS=[[199,222,-46,40],[233,247,-38,38],[258,272,-30,30]];
 {const L=HS.list;HS.seed=11;
-  const row=(x0,x1,z,ry,d,flA,flB)=>{let x=x0;while(x<x1-8){const w=Math.round(hsR(9,14));if(x+w>x1)break;
-    const stone=hsR(0,1)<.35;L.push({x:x+w/2,z,w,d,ry,fl:Math.round(hsR(flA,flB)),pl:stone?null:HS_PL[Math.floor(hsR(0,HS_PL.length))],sh:HS_SH[Math.floor(hsR(0,HS_SH.length))],
-      roof:hsR(0,1)<.25?'flat':'hip',bal:hsR(0,1)<.6,stone:stone?[0xf4ead8,0xe0d0b8,0xd8d8d0][Math.floor(hsR(0,3))]:0xf0e4d0});x+=w+.6;}};
-  for(const[a,b]of[[-1162,-1112],[-1104,-1058]]){row(a,b,814.5,PI,11,2,4);row(a,b,785.5,0,11,2,4);row(Math.max(a,-1138),b,868,PI,11,2,3);row(Math.max(a,-1152),b,746.5,0,11,1,3);}
-  L.push({x:-1042,z:800,w:26,d:16,ry:-PI/2,fl:3,fh0:5,fh:4,pl:null,sh:0x2a7a8a,roof:'hip',bal:true,rh:5,kind:'amt'});
-  L.push({x:-1180,z:742,w:30,d:14,ry:0,fl:1,fh0:5.6,fh:4.6,pl:null,sh:0x8a3a2a,roof:'hip',bal:false,gates:true,rh:5,kind:'lager'});}
+  const arc=(r0,d,t0,t1,flA,flB,skip)=>{let t=t0;while(t<t1){const w=Math.round(hsR(9,14)),dt=w/r0*180/PI;if(t+dt>t1)break;
+    const sk=skip.find(([a,b])=>t+dt>a&&t<b);if(sk){t=sk[1];continue;}const tc=t+dt/2,[x,z]=hsPol(r0+d/2,tc);
+    const stone=hsR(0,1)<.35;L.push({x,z,w,d,ry:hsFace(tc),fl:Math.round(hsR(flA,flB)),pl:stone?null:HS_PL[Math.floor(hsR(0,HS_PL.length))],sh:HS_SH[Math.floor(hsR(0,HS_SH.length))],
+      roof:hsR(0,1)<.25?'flat':'hip',bal:hsR(0,1)<.6,stone:stone?[0xf4ead8,0xe0d0b8,0xd8d8d0][Math.floor(hsR(0,3))]:0xf0e4d0});t+=dt+.8/r0*180/PI;}};
+  arc(222,11,-30,38,2,4,[[-5,5],[12,22]]);arc(247,11,-36,36,2,4,[[-3.2,3.2]]);arc(272,11,-28,28,1,3,[[-3,3]]);
+  {const[x,z]=hsPol(300,0);L.push({x,z,w:26,d:16,ry:hsFace(0),fl:3,fh0:5,fh:4,pl:null,sh:0x2a7a8a,roof:'hip',bal:true,rh:5,kind:'amt'});}
+  {const[x,z]=hsPol(229,-34.6);L.push({x,z,w:30,d:14,ry:hsFace(-34.6),fl:1,fh0:5.6,fh:4.6,pl:null,sh:0x8a3a2a,roof:'hip',bal:false,gates:true,rh:5,kind:'lager'});}}
+/* Pflaster als Bogenstück */
+function hsPaveArc(r0,r1,t0,t1){const len=(t1-t0)*PI/180*(r0+r1)/2,na=Math.ceil(len/3),nr=Math.ceil((r1-r0)/3);const g=new THREE.PlaneGeometry(1,1,na,nr);const p=g.attributes.position;
+  for(let i=0;i<p.count;i++){const t=t0+(p.getX(i)+.5)*(t1-t0),r=r0+(p.getY(i)+.5)*(r1-r0),[x,z]=hsPol(r,t);p.setXYZ(i,x,H(x,z)+.16,z);}g.computeVertexNormals();
+  const m=new THREE.Mesh(g,M('hsPaveA'+r0+'_'+t0,()=>lam({map:tex('hsCob',128,128,hsCobble,len/5,(r1-r0)/5),side:THREE.DoubleSide})));world.add(m);}
+/* Kaimauer mit Pollern an der Wasserkante, Lücken für die Stege */
+function hsQuay(){const r=198.5;for(let t=-46;t<40;t+=.9){if(Math.abs(t)<1.4||Math.abs(Math.abs(t)-10.5)<1.4)continue;const[x,z]=hsPol(r,t),y=H(x,z);if(!isFinite(y))continue;
+    const gm=bgroup(x,Math.max(y,DB_WL)+.1,z,0,hsFace(t),0);bpart('hsQuay',G.box,HSM.stone(),gm,0,-.6,0,3.2,1.8,1,0,0,0,0xcfc3b0);
+    if(Math.round(t/.9)%5===0)bpart('hsBoll',G.cyl,HSM.iron(),gm,0,.55,0,.22,.7,.22);}}
 {const _ba=buildAll;buildAll=function(...a){const r=_ba(...a);try{HS.seed=23;
   for(const o of HS.list){if(o.kind==='amt')hsHafenamt(o);else if(o.kind==='lager')hsLager(o);else hsHouse(o);}
-  hsHalle(-1150,842,18,9);hsTurm(-1092,842,5,17);
-  hsPave(-1170,-1050,792,808);hsPave(-1111,-1105,752,862);
-  for(let x=-1160;x<=-1060;x+=13){lampPost(x,x%2?793.2:806.8);}
+  {const[x,z]=hsPol(210.5,-10);hsHalle(x,z,18,9,hsFace(-10));}{const[x,z]=hsPol(212,-43);hsTurm(x,z,5,17);}
+  for(const[a,b,c,d]of HS_ARCS)hsPaveArc(a,b,c,d);hsPave(DB.L[0]+199,DB.L[0]+293,792,808);hsQuay();
+  for(let t=-44;t<=38;t+=5)if(Math.abs(t)>3){const[x,z]=hsPol(201,t);lampPost(x,z);}
+  for(let x=DB.L[0]+236;x<=DB.L[0]+290;x+=13)lampPost(x,x%2?793.2:806.8);
   flushBatches();
-  for(let x=-1150;x<-1060;x+=22)dbBunting(world,[x,809],[x+11,791],(hsGround({x:x+5,z:800,w:2,d:2,ry:0})[1])+6.2,12);
+  for(let x=DB.L[0]+236;x<DB.L[0]+290;x+=18)dbBunting(world,[x,809],[x+9,791],(hsGround({x:x+5,z:800,w:2,d:2,ry:0})[1])+6.2,12);
 }catch(e){console.error(e);}return r;};}
-/* Kein Gras auf dem Pflaster und in den Häusern, keine Bäume in der Stadt */
-const HS_PAVE=[[-1170,-1050,792,808],[-1111,-1105,752,862]];
-{const _cb=cityBlocked;cityBlocked=function(x,z){if(x<-1030&&x>-1205&&z>730&&z<885){for(const[a,b,c,d]of HS_PAVE)if(x>a&&x<b&&z>c&&z<d)return true;if(hsBlocked(x,z,.5))return true;}return _cb(x,z);};}
-{const _sr=storyReserve;storyReserve=function(){_sr();for(let x=-1170;x<=-1030;x+=16)for(let z=736;z<=880;z+=16)reserve(x,z,12);};}
+/* Kein Gras in der Stadt, keine Bäume */
+{const _cb=cityBlocked;cityBlocked=function(x,z){if(x<-1050&&x>-1260&&z>560&&z<1040){const[r,t]=hsPolOf(x,z);if(r>198&&r<286&&t>-47&&t<41)return true;
+  if(z>790&&z<810&&x<DB.L[0]+294)return true;if(hsBlocked(x,z,.5))return true;}return _cb(x,z);};}
+{const _sr=storyReserve;storyReserve=function(){_sr();for(let r=205;r<=310;r+=14)for(let t=-48;t<=42;t+=4){const[x,z]=hsPol(r,t);reserve(x,z,10);}};}
 /* Lagune: fester Wasserspiegel. Automatisch lag er am tiefsten Uferpunkt (−10,5), dadurch war der Grund fast überall trocken und die Stege standen auf der Wiese. */
 const DB_WL=-7.2;
 {const _ll=lakeLevels;lakeLevels=function(){_ll();LAKE_L[DB.li]=DB_WL;};}

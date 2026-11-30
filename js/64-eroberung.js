@@ -17,8 +17,7 @@ function cqDef(d){d.shr=SHRINES.length;SHRINES.push(['Schrein '+(d.shN||d.n),d.x
 function cqGY(x,z){const h=H(x,z);return isFinite(h)?h:0;}
 function cqAdd(o){world.add(o);CQ.objs.push(o);return o;}
 /* frühe Entdeckung des Schnellreisepunkts verhindern */
-{const _ex=explore;explore=function(){const add=[];if(F.shr)for(const d of CQ.defs)if(cqS(d.id)<5&&!F.shr.includes(d.shr)){F.shr.push(d.shr);add.push(d.shr);}
-  const r=_ex.apply(this,arguments);if(add.length)F.shr=F.shr.filter(i=>!add.includes(i));return r;};}
+/* v4.5.1: Eroberungsschreine lassen sich wie alle anderen sofort beim Hingehen entdecken. Vorher erst nach der Eroberung, das wirkte wie ein kaputter Schrein. */
 function cqEnemy(d,kind,x,z,o){const e=d.mk(kind,x,z);if(!e)return null;rpgEnemy(e);Object.assign(e,{noRespawn:1,cq:d.id,aggroT:0},o||{});return e;}
 function cqSpawnCamps(d){if(cqS(d.id)>=2)return;const m=F.cqC[d.id]|0;d.campE=[];
   d.camps.forEach((c,i)=>{if(m&(1<<i))return;const L=[];for(const[k,ox,oz]of c.e)L.push(cqEnemy(d,k,d.x+c.x+ox,d.z+c.z+oz));d.campE[i]=L.filter(Boolean);});}
@@ -37,10 +36,13 @@ function cqBar(on,txt,k){let b=$('cqBar');if(!b){b=document.createElement('div')
 function cqPlant(d){if(cqS(d.id)!==3||CQ.run)return;if(player.lv<d.lv){toast(`Ab Stufe ${d.lv}`);return;}
   CQ.run={d,t:0,w:0,L:[]};d.flagUp(true,'cq');sfx('gate');CB.shake=Math.max(CB.shake,.4);if(typeof agBanner==='function')agBanner('HALTE DIE STELLUNG',d.n,'#9ad8ff',2.6);
   toast('Die Fahne steht! Gleich greifen sie an. Bleib in der Nähe des Turms.');}
+/* v4.5.2: Angreifer erscheinen 16–28 m um die Fahne an Land, nicht mehr am Rand des ganzen Gebiets (in der Dösbucht waren das über 100 m, teils im Wasser) */
+function cqNear(d){const fx=d.x+d.fl[0],fz=d.z+d.fl[1];let x=fx+20,z=fz;for(let t=0;t<16;t++){const a=R(0,TAU),rr=R(16,28),px=fx+Math.sin(a)*rr,pz=fz+Math.cos(a)*rr;
+  if(isFinite(H(px,pz))&&!isWater(px,pz)&&!(typeof hsBlocked==='function'&&hsBlocked(px,pz,1))){x=px;z=pz;break;}}return[x,z];}
 function cqHoldTick(dt){const R_=CQ.run;if(!R_)return;const d=R_.d,pp=player.pos;R_.t+=dt;const dist=Math.hypot(pp.x-d.x,pp.z-d.z);
   if(dist>d.r+12||state==='dead'){for(const e of R_.L)if(e.hp>0){e.hp=0;world.remove(e.g);}CQ.run=null;cqBar(false);d.flagUp(false);toast('Du hast die Stellung verlassen. Stell die Fahne erneut auf.');return;}
-  const W=d.waves;if(R_.w<W.length&&R_.t>=W[R_.w].at){const w=W[R_.w];R_.w++;for(const[k,n]of w.e)for(let i=0;i<n;i++){const a=R(0,TAU),rr=d.r+R(4,12);
-      const e=cqEnemy(d,k,d.x+Math.sin(a)*rr,d.z+Math.cos(a)*rr,{aggro:1,aggroT:1e9});if(e)R_.L.push(e);}
+  const W=d.waves;if(R_.w<W.length&&R_.t>=W[R_.w].at){const w=W[R_.w];R_.w++;for(const[k,n]of w.e)for(let i=0;i<n;i++){const[sx,sz]=cqNear(d);
+      const e=cqEnemy(d,k,sx,sz,{aggro:1,aggroT:1e9});if(e)R_.L.push(e);}
     toast(`Welle ${R_.w} von ${W.length}!`);sfx('roar');}
   const alive=R_.L.filter(e=>e.hp>0).length,left=Math.max(0,d.hold-R_.t);
   cqBar(true,left>0?`${d.n} halten: ${Math.ceil(left)} s · Angreifer: ${alive}`:`Besiege die letzten Angreifer: ${alive}`,Math.min(1,R_.t/d.hold));
