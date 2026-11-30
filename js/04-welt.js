@@ -111,14 +111,14 @@ function buildTerrain(){const tm=vc({map:T.terr(300)});const c=new THREE.Color()
     REG.forEach((r,i)=>{hh+=r.gr[0]*w[i];s+=r.gr[1]*w[i];l+=r.gr[2]*w[i];});
     if(!isFinite(H(x,z))){col.setRGB(.12,.05,.2);return;}col.setHSL(hh+.03*Math.sin(x*.02+z*.026),s,Math.min(.92,l+.05*Math.sin(x*.06)*Math.cos(z*.054)+(y>14?Math.min(.25,(y-14)*.012):0)));});
   const river=P(G.plane,M('river',()=>new THREE.MeshBasicMaterial({map:T.path(200,10)})),world,0,-38,-900,3000,200);river.rotation.x=-PI/2;WORLD.river=river.material;
-  const tufts=[],tc=[],rocks=[],trunks=[],crowns=[],ccol=[];
-  for(let i=0;i<16000;i++){const x=R(-1430,1430),z=R(-1430,1430),y=H(x,z);if(!isFinite(y)||Math.hypot(x,z)<290)continue;const w=regionW(x,z);let hh=0;REG.forEach((r,k)=>hh+=r.gr[0]*w[k]);
+  const tufts=[],tc=[],rocks=[],trunks=[],crowns=[],ccol=[];const wet=(x,z)=>LAKES.some(([a,b,r])=>Math.hypot(x-a,z-b)<r*.95);/* v4.5: keine Bäume und Büschel im Seewasser */
+  for(let i=0;i<16000;i++){const x=R(-1430,1430),z=R(-1430,1430),y=H(x,z);if(!isFinite(y)||Math.hypot(x,z)<290||wet(x,z))continue;const w=regionW(x,z);let hh=0;REG.forEach((r,k)=>hh+=r.gr[0]*w[k]);
     tufts.push([x,y+.3,z,.18,R(.6,1.2),.18,R(0,3)]);tc.push(c.setHSL(hh,.6,.35+R(0,.15)).getHex());}
   inst(G.cone4,lam({color:0xffffff}),tufts,tc);
   for(let i=0;i<1200;i++){const x=R(-1400,1400),z=R(-1400,1400),y=H(x,z);if(!isFinite(y)||Math.hypot(x,z)<290)continue;const s=R(.6,3.2);rocks.push([x,y,z,s,s*R(.5,.9),s,R(0,6),R(0,1)]);if(s>1.5)props.push({x,z,r:s*.8});}
   inst(G.dode,M('rock',()=>lam({map:T.stone(1),color:0x9a90a8})),rocks);
   const meadow=(x,z)=>Math.hypot(x,z)>300&&Math.hypot(x+825,z+175)>425&&Math.hypot(x-900,z-75)>350&&Math.hypot(x,z-950)>500&&z>-750&&!(Math.abs(x)<14);
-  for(let i=0;i<2200;i++){const x=R(-1400,1400),z=R(-750,1400);if(!meadow(x,z))continue;const y=H(x,z),s=R(.8,1.7);trunks.push([x,y+2*s,z,.35*s,4*s,.35*s]);crowns.push([x,y+5*s,z,2.2*s,2*s,2.2*s,R(0,6)]);
+  for(let i=0;i<2200;i++){const x=R(-1400,1400),z=R(-750,1400);if(!meadow(x,z)||wet(x,z))continue;const y=H(x,z),s=R(.8,1.7);trunks.push([x,y+2*s,z,.35*s,4*s,.35*s]);crowns.push([x,y+5*s,z,2.2*s,2*s,2.2*s,R(0,6)]);
     ccol.push(new THREE.Color().setHSL([.92,.08,.48,.8,.13][i%5],.75,.55).getHex());props.push({x,z,r:.6*s});}
   inst(G.cyl,M('trunkM',()=>lam({map:T.bark(1,2)})),trunks);inst(G.sph,M('crownM',()=>lam({map:T.bush(1),color:0xffffff})),crowns,ccol);
   for(let k=0;k<34;k++){let x,z;do{x=R(-1300,1300);z=R(-700,1300);}while(Math.hypot(x,z)<320);points(60,()=>{const a=R(0,TAU),r=R(0,14);return[x+Math.sin(a)*r,H(x+Math.sin(a)*r,z+Math.cos(a)*r)+.5,z+Math.cos(a)*r];},[0xff5ab0,0xffd040,0x7a8aff][Math.random()*3|0],1.2);}

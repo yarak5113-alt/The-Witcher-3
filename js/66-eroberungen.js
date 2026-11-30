@@ -76,7 +76,7 @@ FISH.push({id:'papagei',n:'Lagunen-Papageifisch',m:'f_barsch',c:0x3ae0c0,f:0xff7
 const DBM={wood:()=>M('dbWood',()=>lam({color:0x9a6a3a})),dark:()=>M('dbWoodD',()=>lam({color:0x5a3a22})),thatch:()=>M('dbThatch',()=>lam({color:0xd8b060})),
   wall:i=>M('dbWall'+i,()=>lam({color:[0x5ad8c8,0xff8a6a,0xffd86a,0x8ab8ff,0xc8a0ff][i%5]})),leaf:()=>M('dbLeaf',()=>lam({color:0x3aa848,side:THREE.DoubleSide})),
   trunk:()=>M('dbTrunk',()=>lam({color:0x8a6a40})),sail:()=>M('dbSail',()=>lam({color:0xf4ead0,side:THREE.DoubleSide})),rope:()=>M('dbRope',()=>lam({color:0xc8a878}))};
-function dbPalm(g,x,z,s){const y=cqGY(x,z);if(!isFinite(y))return;const lean=R(0,TAU),bend=R(.15,.35);let px=x,pz=z,py=y;
+function dbPalm(g,x,z,s){if(typeof hsBlocked==='function'&&hsBlocked(x,z))return;const y=cqGY(x,z);if(!isFinite(y))return;const lean=R(0,TAU),bend=R(.15,.35);let px=x,pz=z,py=y;
   for(let k=0;k<6;k++){const nx=px+Math.sin(lean)*bend*s,nz=pz+Math.cos(lean)*bend*s,ny=py+1.2*s;const c=P(G.cyl,DBM.trunk(),g,(px+nx)/2,(py+ny)/2,(pz+nz)/2,.28*s*(1-k*.08),1.25*s,.28*s*(1-k*.08));
     c.rotation.set(Math.cos(lean)*bend*.8,0,-Math.sin(lean)*bend*.8);px=nx;pz=nz;py=ny;}
   for(let k=0;k<7;k++){const a=k/7*TAU+R(-.2,.2),L=R(2.6,3.4)*s;const lf=P(G.box,DBM.leaf(),g,px+Math.sin(a)*L*.42,py-.55*s,pz+Math.cos(a)*L*.42,.75*s,.06,L);lf.rotation.set(.6,a,0);lf.rotation.order='YXZ';}
@@ -174,7 +174,7 @@ function talkEbba(){const n='Hafenwirtin Ebba';if(cqS('bucht')>=5){dbTavern();re
       [n,'Eine Kobold-Schmugglerbande mit Schiff! Ihre Kapitänin heißt Krake-Kora. Sie haben das Wrack, den Leuchtturm und den Stelzenmarkt besetzt und schmuggeln irgendwas, das nach Tiefsee stinkt.'],
       [n,'Räum ihre drei Lager, versenk die Kapitänin, und stell am Hafenplatz unsere Fahne auf. Dann kommen alle zurück. Und du trinkst umsonst. Für immer.'],[N.fen,'Kokosgrog für immer. Abgemacht.']]}))return;
   cqTalkObj(DBQ,n);}
-{const _ba=buildAll;buildAll=function(...a){const r=_ba(...a);try{const x=DBC[0]+92,z=DBC[1]-18;const v=namedVillager(x,z,180,1.15,v=>{P(G.cyl,M('ebbaS',()=>lam({color:0x3ad8c8})),v,0,2.25,0,.5,.18,.5);});
+{const _ba=buildAll;buildAll=function(...a){const r=_ba(...a);try{const x=DBC[0]+92,z=DBC[1]-3;/* v4.5: auf der neuen Hauptstraße */const v=namedVillager(x,z,180,1.15,v=>{P(G.cyl,M('ebbaS',()=>lam({color:0x3ad8c8})),v,0,2.25,0,.5,.18,.5);});
   npc('ebba','Hafenwirtin Ebba',v,()=>talkEbba());}catch(e){console.error(e);}return r;};}
 /* Der Leviathan beginnt erst nach der Dösbucht; der Titan-Epilog schickt jetzt in die Bucht */
 levOpen=function(){return(F.lev|0)>0||((F.c6|0)>=2&&cqS('bucht')>=5)||nhLater(7);};

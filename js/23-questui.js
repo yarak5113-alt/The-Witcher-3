@@ -9,7 +9,9 @@ const qChap=q=>{const m=/Kapitel (\d+)/.exec(q.tag);return m?+m[1]:1;};
 const qProg=d=>{const m=/(\d+)\s*\/\s*(\d+)/.exec(d||'');return m&&+m[2]>0?Math.min(1,+m[1]/+m[2]):null;};
 const qEsc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* aktuelles Kapitel: verfolgte Hauptquest, sonst das höchste noch offene Kapitel */
-function curMain(qs){const tq=trackedQ();if(tq&&qMain(tq))return tq;const open=qs.filter(q=>qMain(q)&&!q.done).sort((a,b)=>qChap(b)-qChap(a));return open[0]||null;}
+/* v4.5: das NIEDRIGSTE offene Kapitel, für das die Stufe reicht. Alte Spielstände (z. B. Leviathan schon begonnen, Auge noch nicht) zeigten sonst Kapitel 7, obwohl Kapitel 5 noch offen ist. */
+const qGated=q=>{const m=/Stufe (\d+)\s*\/\s*(\d+)/.exec(q.d||'');return!!m&&+m[1]<+m[2];};
+function curMain(qs){const tq=trackedQ();if(tq&&qMain(tq))return tq;const open=qs.filter(q=>qMain(q)&&!q.done).sort((a,b)=>qChap(a)-qChap(b));return open.find(q=>!qGated(q))||open[0]||null;}
 function qBar(d,cls){const p=qProg(d);return p===null?'':`<div class="${cls}"><i style="width:${Math.round(p*100)}%"></i></div>`;}
 {const _u=updHUD;updHUD=function(){_u();if(!F)return;const qs=questList(),tq=trackedQ(),m=curMain(qs);
   const side=tq&&!qMain(tq)?tq:qs.find(q=>!qMain(q)&&!q.done);let h='';

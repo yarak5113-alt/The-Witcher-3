@@ -76,8 +76,8 @@ function buildNature(){buildWater();buildGrass();const A={};const add=(k,a,c)=>{
       else if(r<.46)add('crys',[x,y+1,z,R(.5,1),R(2,4.5),R(.5,1),R(0,6),R(-.3,.3)],hsl(R(.5,.6),.7,.78));
       else if(r<.62)add('rockS',[x,y+.1,z,R(.6,1.6),R(.4,.9),R(.6,1.6),R(0,6),R(0,1)],0xc8d4e8);
       else if(r<.72)add('bush',[x,y+.3,z,R(.8,1.3),R(.4,.7),R(.8,1.3),R(0,6)],hsl(.58,.2,.82));}}
-  for(const[a,b,rr]of LAKES)for(let k=0;k<rr*.8;k++){const an=R(0,TAU),d=rr*R(.82,.98),x=a+Math.sin(an)*d,z=b+Math.cos(an)*d;for(let j=0;j<5;j++)add('reed',[x+R(-1,1),H(x,z)+1,z+R(-1,1),.06,R(1.6,2.6),.06,0,R(-.15,.15),R(-.15,.15)],hsl(.2,.45,.3));
-    for(let j=0;j<3;j++){const a2=R(0,TAU),d2=rr*R(.3,.75);add('lily',[a+Math.sin(a2)*d2,-1.05,b+Math.cos(a2)*d2,R(.6,1.1),1,R(.6,1.1),R(0,6)],hsl(.3,.5,.35));}}
+  if(!LAKE_L)lakeLevels();for(let li=0;li<LAKES.length;li++){const[a,b,rr]=LAKES[li],wy=LAKE_L[li]+.05;for(let k=0;k<rr*.8;k++){const an=R(0,TAU),d=rr*R(.82,.98),x=a+Math.sin(an)*d,z=b+Math.cos(an)*d;for(let j=0;j<5;j++)add('reed',[x+R(-1,1),H(x,z)+1,z+R(-1,1),.06,R(1.6,2.6),.06,0,R(-.15,.15),R(-.15,.15)],hsl(.2,.45,.3));
+    for(let j=0;j<3;j++){const a2=R(0,TAU),d2=rr*R(.3,.75);add('lily',[a+Math.sin(a2)*d2,wy,b+Math.cos(a2)*d2,R(.6,1.1),1,R(.6,1.1),R(0,6)],hsl(.3,.5,.35));}}}
   for(let x=-1430;x<=1430;x+=6){if(onBridge(x)||Math.abs(x)<14||Math.random()<.4)continue;const z=riverZ(x);if(Math.hypot(x,z)<300)continue;for(const s of[-1,1]){const zz=z+s*R(15.5,19);for(let j=0;j<3;j++)add('reed',[x+R(-1,1),H(x,zz)+1,zz,.06,R(1.4,2.4),.06,0,R(-.15,.15),R(-.15,.15)],hsl(.18,.45,.3));}}
   const bark=M('bark',()=>lam({map:T.bark(1,2)}));
   const mats={conT:bark,conC:windMat({color:0xffffff},.04),decT:bark,decC:windMat({map:T.bush(1),color:0xffffff},.07),bush:windMat({color:0xffffff},.05),rockS:M('rock',()=>lam({map:T.stone(1),color:0x9a90a8})),
