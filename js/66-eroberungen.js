@@ -222,3 +222,10 @@ function swLook(){dialog([[N.nar,'Durch das alte Fernrohr sieht der Himmel aus w
         [n,'Räum sie, stell die Fahne der Akademie auf und halt die Splitter fern. Dann schauen wir gemeinsam hindurch.'],[N.fen,'Sternwarte, Splitter, Wächter. Wird gemacht.']]}))return;
     cqTalkObj(SW,n);return;}
   return _tv.apply(this,arguments);};}
+/* Leviathan noch gesperrt (Dösbucht fehlt): Gesine und das Questbuch sagen klar, was zu tun ist */
+{const _tg=talkGesine;talkGesine=function(){if((F.c6|0)>=2&&!levOpen()){dialog([[N10.ge,'Fennick! Der Titanenbezwinger! Ja, im See stimmt was nicht. Boote verschwinden.'],
+    [N10.ge,'Aber ich weiß nicht mal, WAS da unten ist. Die Schmuggler in der Dösbucht ganz im Westen wissen mehr, die handeln mit allem, was aus dem Wasser kommt.'],
+    [N10.ge,'Hafenwirtin Ebba wartet am Weg zur Dösbucht. Hilf ihr, dann reden wir über den See.']]);return;}return _tg.apply(this,arguments);};}
+{const _ql=questList;questList=function(){const q=_ql();if((F.c6|0)>=2&&!levOpen()&&!(F.lev|0))q.splice(1,0,{t:'Der Leviathan',tag:'Hauptquest · Kapitel 7',done:false,
+  d:`Erst die Dösbucht erobern: Hafenwirtin Ebba wartet am Weg zur Bucht ganz im Westen (${cqS('bucht')<1?'Auftrag noch nicht angenommen':cqObj(DBQ)}).`});return q;};}
+{const _qt=questTargets;questTargets=function(){const tq=trackedQ();if(tq&&tq.t==='Der Leviathan'&&(F.c6|0)>=2&&!levOpen()){const n=npcs[cqS('bucht')<1?'ebba':''];if(n)return[[n.g.position.x,n.g.position.z]];return[[DBQ.x,DBQ.z]];}return _qt();};}
