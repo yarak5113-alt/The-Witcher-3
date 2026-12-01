@@ -7,10 +7,10 @@
    3) Zeus trifft 2,2-mal so hart. Jedes getragene Götterteil: −20 % seines Schadens, +15 % eigener Schaden gegen ihn, volles Set zusätzlich +20 %. */
 
 /* ---------- 2) Göttliche Rüstung ---------- */
-const DIV={ares:{slot:'hut',name:'Kriegshelm des Ares',st:{hp:18,def:22,dmg:12,krit:10},col:'#ff5a3a'},
-  poseidon:{slot:'robe',name:'Gezeitenpanzer des Poseidon',st:{def:45,hp:16,regen:60,spd:6},col:'#5ad8ff'},
-  hades:{slot:'amu',name:'Seelenstein des Hades',st:{mp:40,krit:16,hp:10,regen:90,dmg:6},col:'#5aff9a'}};
-function divItem(id){const D=DIV[id];return{id:RPG.uid++,slot:D.slot,r:4,div:id,name:D.name,st:Object.assign({},D.st),lvl:14,val:60000};}
+const DIV={ares:{slot:'hut',name:'Kriegshelm des Ares',st:{hp:28,def:22,krit:22,mp:30,dmg:18},col:'#ff5a3a'},
+  poseidon:{slot:'robe',name:'Gezeitenpanzer des Poseidon',st:{def:72,hp:36,regen:105,krit:14,spd:10},col:'#5ad8ff'},
+  hades:{slot:'amu',name:'Seelenstein des Hades',st:{mp:66,regen:125,dmg:20,krit:22,hp:14},col:'#5aff9a'}};
+function divItem(id){const D=DIV[id];return{id:RPG.uid++,slot:D.slot,r:7,div:id,set:'goetter',name:D.name,st:Object.assign({},D.st),lvl:20,val:150000};}
 const divCount=()=>Object.values(RPG.eq||{}).filter(it=>it&&it.div).length;
 function divGive(id,drop){F.divG=F.divG||{};if(F.divG[id])return;F.divG[id]=1;const it=divItem(id),D=DIV[id];
   if(drop&&IR.on&&IR.rooms[IR.on]){const R_=IR.rooms[IR.on];dropItem(it,R_.x,R_.z-2);}else addItem(it);
@@ -18,6 +18,16 @@ function divGive(id,drop){F.divG=F.divG||{};if(F.divG[id])return;F.divG[id]=1;co
 {const _gw=godWin;godWin=function(){const id=GD.id;const r=_gw.apply(this,arguments);if(DIV[id])setTimeout(()=>divGive(id,true),2600);return r;};}
 let divCheckT=3;ANIM.goettlicheRuestung=dt=>{if(state!=='play'||!F||typeof olG!=='function')return;divCheckT-=dt;if(divCheckT>0)return;divCheckT=5;
   for(const id in DIV)if(olG()[id]&&!(F.divG||{})[id]){divGive(id,false);toast(`Hermes bringt dir nachträglich ein Geschenk der Götter: ${DIV[id].name}.`);break;}};
+/* v4.11: Seltenheit Göttlich, stärker als das Morgenrot-Set. Setbonus: +8 % Schaden je Teil, alle drei: 12 % weniger Schaden überall.
+   Alte Götterteile werden auf die neuen Werte gehoben. devin.h27e bekommt alle drei einmalig neu. */
+{const _hm=hitMul;hitMul=function(e){return _hm(e)*(1+.08*divCount());};}
+{const _h=hurt;hurt=function(n){if(n>0&&divCount()>=3)n*=.88;return _h(n);};}
+let divFixT=2;ANIM.goetterUpdate=dt=>{if(state!=='play'||!F||F.divV>=2)return;divFixT-=dt;if(divFixT>0)return;F.divV=2;let ch=0;
+  for(const it of RPG.inv.concat(Object.values(RPG.eq)))if(it&&it.div&&DIV[it.div]){Object.assign(it,{r:7,set:'goetter',lvl:20,val:150000,st:Object.assign({},DIV[it.div].st)});ch++;}
+  if(/^devin\.h27e$/i.test(customName()||'')&&!F.divRe){F.divRe=1;F.divG=F.divG||{};
+    for(const id in DIV){if(!RPG.inv.concat(Object.values(RPG.eq)).some(it=>it&&it.div===id))addItem(divItem(id));F.divG[id]=1;}
+    if(typeof agBanner==='function')agBanner('GÖTTLICHE RÜSTUNG','Ares, Poseidon und Hades schicken dir ihre Rüstung',RAR[7].c,4);sfx('levelup');ch++;}
+  if(ch){recomputeStats();save();}};
 /* ---------- 3) Zeus härter, Götterteile helfen ---------- */
 const zeusOn=()=>IR.on==='gipfel'&&typeof GD!=='undefined'&&GD.e&&GD.id==='zeus'&&GD.e.hp>0;
 {const _h=hurt;hurt=function(n){if(zeusOn()&&n>0)n=n*2.2*(1-.2*divCount());return _h(n);};}
