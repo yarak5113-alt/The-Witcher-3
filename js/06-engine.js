@@ -153,10 +153,15 @@ function pgEnsure(){if(pgA===props&&pgN===props.length)return;PG.clear();for(con
 /* Häuser als gedrehte Rechtecke: aus der nächsten Wand hinausschieben */
 function pushBox(p,o,dx,dz){const c=Math.cos(o.ry),s=Math.sin(o.ry),lx=dx*c-dz*s,lz=dx*s+dz*c,hx=o.bw/2+.55,hz=o.bd/2+.55;if(Math.abs(lx)>=hx||Math.abs(lz)>=hz)return;
   let nx=lx,nz=lz;if(hx-Math.abs(lx)<hz-Math.abs(lz))nx=(lx<0?-1:1)*hx;else nz=(lz<0?-1:1)*hz;p.x=o.x+nx*c+nz*s;p.z=o.z-nx*s+nz*c;}
-function constrain(p){const b=p.x>2300?FEB:p.x>1700?DGB:WORLD.bounds;p.x=Math.max(b.x0,Math.min(b.x1,p.x));p.z=Math.max(b.z0,Math.min(b.z1,p.z));pgEnsure();
+/* v4.17: Für den Spieler zählt die Höhe. Wer höher ist als ein Hindernis (Haus, Baum, Mauer), fliegt darüber hinweg. */
+function constrain(p){const b=p.x>2300?FEB:p.x>1700?DGB:WORLD.bounds;p.x=Math.max(b.x0,Math.min(b.x1,p.x));p.z=Math.max(b.z0,Math.min(b.z1,p.z));pgEnsure();const air=p===player.pos?p.y:null;
   for(let it=0;it<3;it++){const near=PG.get(Math.floor(p.x/PGC)*4096+Math.floor(p.z/PGC));
-  if(near)for(const o of near){const dx=p.x-o.x,dz=p.z-o.z;if(Math.abs(dx)>o.r+1||Math.abs(dz)>o.r+1)continue;if(o.bw){pushBox(p,o,dx,dz);continue;}const d=Math.hypot(dx,dz);if(d<o.r+.6&&d>0){p.x=o.x+dx/d*(o.r+.6);p.z=o.z+dz/d*(o.r+.6);}}}
-  for(const k of blockers){if(p.x>k.x0&&p.x<k.x1&&p.z>k.z0&&p.z<k.z1){const o=[p.x-k.x0,k.x1-p.x,p.z-k.z0,k.z1-p.z],m=Math.min(...o);if(m===o[0])p.x=k.x0;else if(m===o[1])p.x=k.x1;else if(m===o[2])p.z=k.z0;else p.z=k.z1;}}}
+  if(near)for(const o of near){const dx=p.x-o.x,dz=p.z-o.z;if(Math.abs(dx)>o.r+1||Math.abs(dz)>o.r+1)continue;if(air!==null){if(o.gy===undefined){const g=H(o.x,o.z);o.gy=isFinite(g)?g:0;}if(air>o.gy+(o.h||Math.max(4.5,o.r*1.9))+.2)continue;}if(o.bw){pushBox(p,o,dx,dz);continue;}const d=Math.hypot(dx,dz);if(d<o.r+.6&&d>0){p.x=o.x+dx/d*(o.r+.6);p.z=o.z+dz/d*(o.r+.6);}}}
+  /* Ringe (Arena-Tribünen): aus dem Ring nach innen oder außen schieben, das Tor bleibt frei */
+  for(const g of(WORLD.rings||[])){const dx=p.x-g.x,dz=p.z-g.z,d=Math.hypot(dx,dz);if(d<=g.r0||d>=g.r1||d===0)continue;if(air!==null&&air>g.top)continue;
+    const a=Math.atan2(dx,dz),da=Math.atan2(Math.sin(a-g.gate),Math.cos(a-g.gate));if(Math.abs(da)<g.gw)continue;const t=d<(g.r0+g.r1)/2?g.r0:g.r1;p.x=g.x+dx/d*t;p.z=g.z+dz/d*t;}
+  const airH=air!==null?air-(isFinite(H(p.x,p.z))?H(p.x,p.z):0):0;
+  for(const k of blockers){if(airH>14)break;if(p.x>k.x0&&p.x<k.x1&&p.z>k.z0&&p.z<k.z1){const o=[p.x-k.x0,k.x1-p.x,p.z-k.z0,k.z1-p.z],m=Math.min(...o);if(m===o[0])p.x=k.x0;else if(m===o[1])p.x=k.x1;else if(m===o[2])p.z=k.z0;else p.z=k.z1;}}}
 
 /* ---------- Gegner-KI ---------- */
 const _v=new THREE.Vector3();

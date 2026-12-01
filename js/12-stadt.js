@@ -135,11 +135,11 @@ function buildVillage(){
     const lp=loc(g,-9,17);WORLD.letterSpots.push([lp.x,lp.z]);}
   /* Arena der Träume (Südost außen) */
   {const A={x:140,z:140,r:27};WORLD.arena=A;const y0=H(A.x,A.z),aE=Math.atan2(-A.x,-A.z);markCirc(A.x,A.z,40);
+    /* v4.17: Tribünen als ein Ring statt 132 überlappender Kreise (darin blieb man stecken) */WORLD.rings=[{x:A.x,z:A.z,r0:28.6,r1:38.4,gate:aE,gw:.19,top:y0+11.6}];
     P(G.circ,M('sand',()=>lam({color:0xd8b878})),world,A.x,y0+.08,A.z,28).rotation.x=-PI/2;
     const NS=44,arw=M('wA',()=>lam({map:T.wallA()}));for(let i=0;i<NS;i++){const a=(i+.5)/NS*TAU;if(Math.abs(Math.atan2(Math.sin(a-aE),Math.cos(a-aE)))<.2)continue;const gm=bgroup(A.x,y0,A.z,0,a,0);
       for(let k=0;k<3;k++){const rr=29.5+k*2.4,hk=1.4+k*1.6;bpart('arst',G.box,stone,gm,0,hk/2,rr,TAU*rr/NS+.25,hk,2.4);}
       bpart('arwl',G.box,arw,gm,0,5.5,37.4,TAU*37.4/NS+.35,11,1.2);
-      for(const rr of[30,34.5,37.4])props.push({x:A.x+Math.sin(a)*rr,z:A.z+Math.cos(a)*rr,r:2.4});
       if(i%4===0){const f=glow(0xff8a30,4);f.position.set(A.x+Math.sin(a)*37.4,y0+12.2,A.z+Math.cos(a)*37.4);world.add(f);flick.push(f);}
       if(i%6===3){const b=P(G.plane,banM,world,A.x+Math.sin(a)*38.1,y0+7,A.z+Math.cos(a)*38.1,2.4,5);b.rotation.y=a;}}
     for(const s of[-1,1]){const a=aE+s*.2,x=A.x+Math.sin(a)*34,z=A.z+Math.cos(a)*34;P(G.box,stone,world,x,y0+6.5,z,2.6,13,2.6);props.push({x,z,r:1.8});}
