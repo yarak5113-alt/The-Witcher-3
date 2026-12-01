@@ -25,13 +25,22 @@ Der Spielstand wird dann zusätzlich in der Firebase Realtime Database unter `so
 Einmalig in der [Firebase-Konsole](https://console.firebase.google.com/) einrichten:
 1. **Authentication → Anmeldemethode → E-Mail/Passwort** aktivieren.
 2. **Projekteinstellungen → Allgemein → Web-API-Schlüssel** kopieren und in `index.html` bei `const FB_KEY=''` eintragen.
-3. **Realtime Database → Regeln** so setzen (die Welt bleibt offen, Spielstände kann nur ihr Besitzer lesen und schreiben):
+3. **Realtime Database → Regeln** so setzen (die Welt bleibt offen, Spielstände kann nur ihr Besitzer lesen und schreiben,
+   Fehlermeldungen können nur neu angelegt, aber nicht geändert oder gelöscht werden, die Arena-Rangliste ist offen):
 
 ```json
 {
   "rules": {
     "sonne": {
       "welt": { ".read": true, ".write": true },
+      "arena": { ".read": true, "$id": { ".write": true } },
+      "bugs": {
+        ".read": true,
+        "$id": {
+          ".write": "!data.exists() && newData.exists()",
+          ".validate": "newData.child('txt').isString() && newData.child('txt').val().length <= 1500"
+        }
+      },
       "konten": {
         "$uid": {
           ".read": "auth != null && auth.uid === $uid",
@@ -44,3 +53,8 @@ Einmalig in der [Firebase-Konsole](https://console.firebase.google.com/) einrich
 ```
 
 Ohne Schlüssel bleibt der Konto-Bereich auf dem Titelbildschirm ausgeblendet, das Spiel speichert dann wie bisher nur im Browser.
+
+## Fehler melden
+In den Einstellungen (`P`) gibt es den Tab **Fehler melden**. Meldungen landen unter `sonne/bugs` (Regel oben).
+Fehlt die Regel oder ist man offline, bietet das Spiel an, die Meldung als GitHub-Issue zu öffnen.
+Alle Meldungen ansehen: `https://the-witcher-3-cd472-default-rtdb.europe-west1.firebasedatabase.app/sonne/bugs.json`
