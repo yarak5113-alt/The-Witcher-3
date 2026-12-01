@@ -96,3 +96,81 @@ function baMenu(){const ids=Object.keys(BAB);agShopUI('Boss-Revanche · Arena vo
     {n:'Arenakämpfe',c:'#ffc83d',d:'Klassische Runden, Endlos-Arena und Rangliste',p:'Ansehen',ok:()=>true,buy:()=>setTimeout(()=>{$('shopP').hidden=true;state='play';_tb();},0)},
     {n:'Boss-Revanche',c:'#ff5a3a',d:any?'Jeder Boss, den du besiegt hast, noch einmal hier auf dem Sand. So oft du willst.':'Besiege erst einen großen Boss in der Geschichte.',p:'Auswählen',ok:()=>any,buy:()=>setTimeout(baMenu,0)}]);};}
 {const _ba=buildAll;buildAll=function(...a){if(BA.on)baEnd('');return _ba(...a);};}
+/* ===== Echte Revanche: Original-Kämpfe an ihren echten Orten (v4.7) =====
+   Für Bosse mit eigenem Kampfort schickt Brakus dich durch das Arenator dorthin: Gruft, Drachenfeste, Himmelsschlund, Wachberg, Wolkeninsel, Krötensee,
+   Riss, Götterarenen, Thronhof, Aschwend, Pilzwald. Räume vor dem Boss werden übersprungen. Nach dem Sieg (oder 12 s später) geht es zurück in die Arena.
+   Der Story-Stand wird vorher gesichert und danach wiederhergestellt, auch beim Speichern mitten im Kampf: Eine Revanche setzt nie Kapitel zurück. */
+const RV={on:null,t:0,snap:null,c0:0,won:0,wonT:0,boss:null,skip:0};
+const RV_KEYS=['main','end','zor','sparksGot','c2','c3','c4','c5','c6','c8','pk','ud','ol','olG','olFe','olKe','lev','levF'];
+const rvClone=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v));
+const rvKill=(list,keep)=>{for(const e of list||[])if(e.hp>0&&!keep(e)){e.hp=0;if(e.g&&e.g.parent)e.g.parent.remove(e.g);}};
+function rvArenaPt(){const A=WORLD.arena,aE=Math.atan2(-A.x,-A.z);return{x:A.x+Math.sin(aE)*16,z:A.z+Math.cos(aE)*16,ry:aE};}
+function rvTo(x,z,y){const gy=y!==undefined?y:H(x,z);player.pos.set(x,(isFinite(gy)?gy:0)+.3,z);player.vy=0;player.check.copy(player.pos);if(typeof camSnap!=='undefined')camSnap=true;}
+const rvNear=R_=>!!R_&&Math.hypot(player.pos.x-R_.x,player.pos.z-R_.z)<200;/* Tod im Raum: man landet am Brunnen, der Raum bleibt aber offen */
+function rvLeaveRoom(){const R_=IR.rooms[IR.on];if(!R_)return;R_.g.visible=false;IR.on=null;if(R_.leave)R_.leave(R_);}
+const rvGod=id=>({go(){const room=GODS[id].room,R_=IR.rooms[room];enterRoom(room);if(IR.on!==room)return false;
+    setTimeout(()=>{if(RV.on===id&&IR.on===room&&!GD.e){godSpawn(id,R_);RV.boss=GD.e;}},1500);return true;},
+  live:()=>IR.on===GODS[id].room&&rvNear(IR.rooms[GODS[id].room]),won:()=>!!(RV.boss&&RV.boss.hp<=0),out:()=>rvLeaveRoom()});
+const RVB={
+  varkhul:{go(){enterDungeon();if(!DG.on)return false;rvTo(DG.x,-100,0);return true;},skip:()=>{const b=DG.list.find(e=>e.kind==='lord'&&e.hp>0);if(b){RV.boss=b;return false;}rvKill(DG.list,()=>false);return true;},
+    live:()=>DG.on,won:()=>(F.dgK|0)>RV.c0,c:()=>F.dgK|0,out:()=>leaveDungeon(false)},
+  ignara:{go(){enterFeste();if(!FE.on)return false;rvTo(FE.x,-165,0);return true;},skip:()=>{const b=FE.list.find(e=>e.kind==='dragon'&&e.hp>0);if(b){RV.boss=b;return false;}rvKill(FE.list,()=>false);return true;},
+    live:()=>FE.on,won:()=>(F.feK|0)>RV.c0,c:()=>F.feK|0,out:()=>leaveFeste(false)},
+  nimm:{go(){enterSK();if(!SK.on)return false;rvTo(SK.x,-165,0);return true;},skip:()=>{const b=SK.list.find(e=>e.kind==='nimm'&&e.hp>0);if(b){RV.boss=b;return false;}rvKill(SK.list,()=>false);return true;},
+    live:()=>SK.on,won:()=>(F.skK|0)>RV.c0,c:()=>F.skK|0,out:()=>leaveSK(false)},
+  auge:{go(){enterAK();return AK.on;},skip:()=>{const b=AK.boss;if(!b)return false;RV.boss=b;rvKill(AK.list,e=>e===b);return AK.stage===0;},
+    live:()=>AK.on,won:()=>(F.auK|0)>RV.c0,c:()=>F.auK|0,out:()=>leaveAK(false)},
+  titan:{go(){enterSky();RV.boss=TI.boss;return TI.on;},live:()=>TI.on,won:()=>(F.tiK|0)>RV.c0,c:()=>F.tiK|0,out:()=>leaveSky(false)},
+  leviathan:{go(){F.lev=2;levBuild();if(!LEV.raft)return false;rvTo(LEVA.x,LEVA.z,LEV_RY);return true;},
+    boss:()=>LEV.e,live:()=>LEV.on||(F.lev|0)===3,won:()=>(F.lev|0)===3,out:()=>levClear()},
+  unding:{go(){enterRoom('riss');if(IR.on!=='riss')return false;const R_=IR.rooms.riss;setTimeout(()=>{if(RV.on==='unding'&&IR.on==='riss'&&!UD.e){udSpawn(R_);RV.boss=UD.e;}},1500);return true;},
+    live:()=>IR.on==='riss'&&rvNear(IR.rooms.riss),won:()=>(F.skKern|0)>RV.c0,c:()=>F.skKern|0,out:()=>rvLeaveRoom()},
+  ares:rvGod('ares'),poseidon:rvGod('poseidon'),hades:rvGod('hades'),zeus:rvGod('zeus'),
+  zorgrimm:{go(){if(WORLD.zor)return false;buildZorgrimm();const b=WORLD.zor;if(!b)return false;const hp=Math.max(450,Math.round(Math.max(1,totalDmg()*dmgMul())*45));b.hp=b.max=hp;
+      b.onDie=()=>{WORLD.zor=null;};RV.boss=b;rvTo(0,1262);camYaw=PI;return true;},
+    live:()=>Math.hypot(player.pos.x,player.pos.z-1380)<280,won:()=>!!(RV.boss&&RV.boss.hp<=0),
+    out:()=>{const b=RV.boss;if(b&&b.hp>0){b.hp=0;world.remove(b.g);}if(WORLD.zor===b)WORLD.zor=null;}},
+  gloeckner:{go(){const[x,z]=agW(0,-46),[px,pz]=agW(0,-26);rvTo(px,pz);const e=agBossE();ASH.boss=e;ASH.list.push(e);RV.boss=e;return true;},
+    live:()=>!!RV.boss&&Math.hypot(player.pos.x-RV.boss.g.position.x,player.pos.z-RV.boss.g.position.z)<160,won:()=>!!(RV.boss&&RV.boss.hp<=0),
+    out:()=>{const b=RV.boss;if(b&&b.hp>0){b.hp=0;world.remove(b.g);}if(ASH.boss===b)ASH.boss=null;}},
+  laub:{go(){rvTo(LBP.x,LBP.z+30);const e=laubE(LBP.x,LBP.z);e.hp=e.max=Math.max(5600,Math.round(Math.max(1,totalDmg()*dmgMul())*80));e.onDie=()=>{};showBoss(e);RV.boss=e;sfx('roar');return true;},
+    live:()=>Math.hypot(player.pos.x-LBP.x,player.pos.z-LBP.z)<160,won:()=>!!(RV.boss&&RV.boss.hp<=0),
+    out:()=>{const b=RV.boss;if(b&&b.hp>0){b.hp=0;world.remove(b.g);}}}};
+for(const id in RVB)if(BAB[id])BAB[id].real=1;
+/* Story-Stand sichern und wiederherstellen */
+function rvRestore(){if(!RV.snap)return;for(const k of RV_KEYS){if(RV.snap[k]===undefined)delete F[k];else F[k]=rvClone(RV.snap[k]);}RV.snap=null;}
+{const _s=save;save=function(){if(!RV.snap)return _s.apply(this,arguments);const cur={};for(const k of RV_KEYS){cur[k]=F[k];F[k]=rvClone(RV.snap[k]);}
+  try{return _s.apply(this,arguments);}finally{for(const k of RV_KEYS)F[k]=cur[k];}};}
+/* Götter: in der Revanche kein Story-Ende (Zeus) und keine Story-Dialoge, nur der Sieg */
+{const _gw=godWin;godWin=function(){if(!RV.on||!RVB[RV.on]||!GODS[RV.on])return _gw.apply(this,arguments);
+  for(const o of GD.adds)if(o.hp>0){o.hp=0;world.remove(o.g);}GD.adds=[];if(GD.tether){world.remove(GD.tether.m);GD.tether=null;}if(GD.whirl){world.remove(GD.whirl.m);GD.whirl=null;}GD.flood=0;GD.styx=0;
+  flash('#ffffff',1);sfx('levelup');CB.slow=.25;CB.slowT=1.2;setTimeout(()=>{GD.e=null;GD.won=0;if(activeBoss&&activeBoss.kind==='god'){activeBoss=null;$('boss').hidden=true;}},1200);};}
+/* ---------- Ablauf ---------- */
+function rvStart(id){const D=RVB[id],B=BAB[id];if(!D||baBusy())return;
+  RV.snap={};for(const k of RV_KEYS)RV.snap[k]=rvClone(F[k]);Object.assign(RV,{on:id,t:0,age:0,won:0,wonT:0,boss:null,skip:1,c0:D.c?D.c():0});
+  for(const r of Object.values(IR.rooms))if(r&&(r.id==='riss'||(typeof GODS!=='undefined'&&Object.values(GODS).some(g=>g.room===r.id)))){const p=rvArenaPt();r.out={x:p.x,z:p.z,ry:p.ry};}
+  flash('#ffd080',.9);sfx('wake');if(typeof agBanner==='function')agBanner('REVANCHE',B.n,B.cs,3);
+  let ok=false;try{ok=D.go();}catch(e){console.error(e);}
+  if(!ok){rvRestore();RV.on=null;toast('Das Arenator flackert. Dieser Kampf ist gerade nicht erreichbar.');return;}player.hp=player.maxHp;updHUD();save();}
+function rvFinish(won){const id=RV.on,D=RVB[id],B=BAB[id];if(!id)return;RV.on=null;
+  try{if(D.live())D.out();}catch(e){console.error(e);}if(IR.on&&D.live&&IR.on)rvLeaveRoom();
+  shots.forEach(s=>world.remove(s.m));shots=[];if(activeBoss){activeBoss=null;$('boss').hidden=true;}
+  rvRestore();if(id==='leviathan'&&typeof levBuild==='function')levBuild();
+  if(won){const p=rvArenaPt();rvTo(p.x,p.z);player.rot=p.ry+PI;camYaw=p.ry;flash('#000',.6);}updHUD();save();}
+ANIM.echteRevanche=dt=>{if(!RV.on)return;const D=RVB[RV.on],B=BAB[RV.on];
+  if(RV.skip&&D.skip){let n=0;if(D.skip()){while(state==='dialog'&&n++<40)nextLine();}else RV.skip=0;}
+  RV.age+=dt;if(!RV.boss&&D.boss)RV.boss=D.boss()||null;if(!RV.won){if(state==='play')RV.t+=dt;
+    if(D.won()){RV.won=1;RV.wonT=12;const id=RV.on,t=RV.t;F.baW=F.baW||{};F.baT=F.baT||{};F.baW[id]=(F.baW[id]|0)+1;const best=F.baT[id],rec=!best||t<best;if(rec)F.baT[id]=Math.round(t*10)/10;
+      grant(0,600+player.lv*45,'');player.pots=(player.pots|0)+1;if(typeof agBanner==='function')agBanner('REVANCHE GEWONNEN',`${B.n} · ${t.toFixed(1)} s${rec?' · Neue Bestzeit!':''}`,B.cs,3.5);
+      setTimeout(()=>toast('Nimm die Beute. In ein paar Sekunden bringt dich das Arenator zurück nach Butterbühl.'),3600);return;}
+    if(RV.age>1.5&&!D.live()){rvFinish(false);toast(`Revanche gegen ${B.n} verloren. Die Menge in Butterbühl wartet auf die nächste.`);}return;}
+  if(state==='play')RV.wonT-=dt;if(RV.wonT<=0||!D.live())rvFinish(true);};
+/* Brakus und Menü: echte Kämpfe zuerst über das Arenator */
+{const _bs=baStart;baStart=function(id){if(BAB[id]&&BAB[id].real&&RVB[id])return rvStart(id);return _bs(id);};}
+{const _bb=baBusy;baBusy=function(){return !!RV.on||_bb();};}
+{const _bm=baMenu;baMenu=function(){const ids=Object.keys(BAB);agShopUI('Boss-Revanche · Arena von Butterbühl','Zurück',()=>ids.map(id=>{const B=BAB[id];
+  if(!B.ok())return{n:'??? (noch nicht besiegt)',c:'#777',d:'Besiege diesen Boss erst in der Geschichte.',p:'—',ok:()=>false,buy:()=>{}};
+  const w=(F.baW||{})[id]|0,t=(F.baT||{})[id];
+  return{n:B.n,c:B.cs,d:(B.real?'Original-Kampf an seinem echten Ort · ':'Auf dem Sand der Arena · ')+(w?`${w}× gewonnen · Bestzeit ${t}s`:'Noch keine Revanche'),p:B.real?'Arenator':'Antreten',ok:()=>!baBusy(),
+    buy:()=>setTimeout(()=>{$('shopP').hidden=true;state='play';baStart(id);},0)};}));};}
+{const _ba=buildAll;buildAll=function(...a){if(RV.on){RV.on=null;rvRestore();}return _ba(...a);};}

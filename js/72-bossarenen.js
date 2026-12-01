@@ -1,0 +1,119 @@
+/* Der Fluch der Sonnenfratze — 72-bossarenen.js. Alle Dateien teilen sich den globalen Gültigkeitsbereich und werden in der Reihenfolge aus index.html geladen. */
+/* ===== Bessere Bossarenen (v4.7) =====
+   1) Riss (Unding) und Traumwelt sind keine Kästen mehr: Wände und Decke weg (wie die Götterarenen aus 67-arenen), darüber ein offener Himmel.
+      Riss: eine schwebende Schachbrett-Insel in violetter Leere, rundherum treiben Bruchstücke von Butterbühl (Häuser, Bäume, Brunnen, ein Schaf).
+      Traumwelt: schwebende Wolkeninseln unter einem pastellfarbenen Traumhimmel.
+   2) Leviathan: Solange der Kampf läuft, tobt über dem Krötensee ein Gewitter (Wetter „gewitter“ mit Blitzeinschlägen).
+   3) Varkhul: Alle 14 s fällt für 5 s Dunkelheit über die Gruft. Der Nachtfürst verschwindet, nur seine Augen glühen. Treffen kann man ihn trotzdem.
+   4) Ignara: Ab 60 % Leben steigt im Hort immer wieder Lava. Auf den fünf Goldhaufen ist man sicher. */
+
+/* ---------- 1) Offene Arenen: Riss und Traumwelt ---------- */
+Object.assign(AR.cfg,{riss:{sky:['#04010c','#26083e','#7a2aa8'],fog:'#22083a',fn:70,ff:420,amb:0},
+  traum:{sky:['#140630','#4a2a8a','#ffc8f0'],fog:'#4a2a70',fn:80,ff:440,amb:0}});
+function baFrag(g,kind,x,y,z,s){const h=new THREE.Group();h.position.set(x,y,z);h.scale.setScalar(s);g.add(h);
+  const wall=M('bfWall',()=>lam({color:0xe8d8b8})),roof=M('bfRoof',()=>lam({color:0xc84a3a})),wood=M('bfWood',()=>lam({color:0x6a4020})),leaf=M('bfLeaf',()=>lam({color:0x4aa83a})),
+    dirt=M('bfDirt',()=>lam({color:0x5a4030,flatShading:true})),wool=M('bfWool',()=>lam({color:0xf4f0e8}));
+  P(G.cone,dirt,h,0,-1.6,0,2.6,3.2,2.6).rotation.x=PI;P(G.cyl,M('bfGrass',()=>lam({color:0x6ac84a})),h,0,0,0,2.6,.3,2.6);
+  if(kind===0){P(G.box,wall,h,0,1.2,0,2.4,2.2,2);P(G.cone4,roof,h,0,2.9,0,2,1.3,1.7).rotation.y=PI/4;P(G.box,wood,h,0,.7,1.01,.6,1.1,.05);}
+  else if(kind===1){P(G.cyl,wood,h,0,1.2,0,.25,2.4,.25);P(G.sph,leaf,h,0,2.9,0,1.3,1.3,1.3);}
+  else if(kind===2){P(G.cyl,M('bfStone',()=>lam({color:0xa8a0a8})),h,0,.5,0,.9,1,.9);for(const sx of[-1,1])P(G.cyl,wood,h,sx*.8,1.4,0,.08,1.8,.08);P(G.cone4,roof,h,0,2.6,0,1.2,.8,1.2).rotation.y=PI/4;}
+  else{P(G.sph,wool,h,0,.8,0,.8,.6,.55);P(G.sph,M('bfFace',()=>lam({color:0x3a3030})),h,0,.95,.6,.3,.28,.3);for(const[a,b]of[[-.4,-.3],[.4,-.3],[-.4,.3],[.4,.3]])P(G.cyl,M('bfFace',()=>lam({color:0x3a3030})),h,a,.3,b,.07,.6,.07);}
+  return h;}
+AR_BUILD.riss=(R_,g)=>{const W=R_.w/2;
+  /* Unterseite der Insel: ein Felskegel, der in die Leere zeigt, und ein leuchtender Rand */
+  P(G.cone,M('rissRock',()=>lam({color:0x2a1a3a,flatShading:true})),g,0,-17,0,W*1.35,34,W*1.35).rotation.x=PI;
+  for(let i=0;i<32;i++){const a=i/32*TAU,x=Math.sin(a)*W*1.32,z=Math.cos(a)*W*1.32;const c=P(G.oct,M('rissEdge'+(i%2),()=>basic(i%2?0xd88aff:0x7af0ff)),g,x,.2,z,.5,.8,.5);c.userData.ph=i;}
+  /* Bruchstücke von Butterbühl, die durch die Leere treiben */
+  for(let i=0;i<30;i++){const a=R(0,TAU),r=R(55,210),f=baFrag(g,i%4,Math.sin(a)*r,R(-70,55),Math.cos(a)*r,R(1.4,3.2));f.rotation.set(R(-.5,.5),R(0,TAU),R(-.5,.5));
+    R_.arW.push({m:f,a,r,sp:R(.01,.03)*(i%2?1:-1),rs:R(.05,.2),y0:f.position.y,ph:R(0,6)});}
+  /* ferne Spirale aus Sternen */
+  for(let i=0;i<60;i++){const t=i/60,a=t*TAU*2.5,r=120+t*160;const s=glow(i%3?0xd88aff:0x7af0ff,R(3,7));s.position.set(Math.sin(a)*r,90+t*60,Math.cos(a)*r);g.add(s);}};
+AR_BUILD.traum=(R_,g)=>{const W=R_.w/2;
+  P(G.cone,M('trRock',()=>lam({color:0x6a5a8a,flatShading:true})),g,0,-14,0,W*1.3,28,W*1.3).rotation.x=PI;
+  const cl=M('trCloud',()=>lam({color:0xfff0ff,emissive:0x3a2a5a,transparent:true,opacity:.9}));
+  for(let i=0;i<26;i++){const a=i/26*TAU,r=W*1.25+R(-1,2);P(G.sph,cl,g,Math.sin(a)*r,-.6,Math.cos(a)*r,R(3,5),R(1.4,2.2),R(3,5));}
+  /* schwebende Inseln mit Bäumen und Kristallen */
+  for(let i=0;i<16;i++){const a=R(0,TAU),r=R(60,200),y=R(-40,50),s=R(1.6,4),h=new THREE.Group();h.position.set(Math.sin(a)*r,y,Math.cos(a)*r);h.scale.setScalar(s);g.add(h);
+    P(G.cone,M('trRock',()=>lam({color:0x6a5a8a,flatShading:true})),h,0,-2,0,3,4,3).rotation.x=PI;P(G.cyl,M('trGrass',()=>lam({color:0x8ad8a0})),h,0,0,0,3,.3,3);
+    if(i%2)P(G.oct,M('trCrys',()=>basic(0xffc8f0)),h,0,1.5,0,.6,1.4,.6);else{P(G.cyl,M('bfWood',()=>lam({color:0x6a4020})),h,0,1,0,.2,2,.2);P(G.sph,M('trLeaf',()=>lam({color:0xd8a0ff})),h,0,2.4,0,1.1,1.1,1.1);}
+    for(let k=0;k<3;k++)P(G.sph,cl,h,R(-3,3),R(-3,-1),R(-3,3),R(1,2),R(.6,1),R(1,2));R_.arW.push({m:h,a,r,sp:R(.004,.012)*(i%2?1:-1),rs:.04,y0:y,ph:R(0,6)});}
+  const moon=glow(0xfff0d0,70);moon.position.set(-120,150,-220);g.add(moon);};
+ANIM.bossArenen=dt=>{const id=IR.on;if(id!=='riss'&&id!=='traum')return;const R_=IR.rooms[id];if(!R_||!R_.arW)return;
+  for(const w of R_.arW){w.a+=w.sp*dt;w.m.position.x=Math.sin(w.a)*w.r;w.m.position.z=Math.cos(w.a)*w.r;w.m.position.y=w.y0+Math.sin(time*.4+w.ph)*3;w.m.rotation.y+=w.rs*dt;}
+  if(id==='riss')for(const c of R_.g.children)if(c.userData.ph!==undefined&&c.geometry===G.oct)c.position.y=.2+Math.sin(time*2+c.userData.ph)*.25;};
+
+/* ---------- 2) Leviathan: Gewitter über dem Krötensee ---------- */
+{const _w=wxCalc;wxCalc=function(...a){if(typeof LEV!=='undefined'&&LEV.on)return'gewitter';return _w.apply(this,a);};}
+
+/* ---------- 3) Varkhul: Dunkelheit in der Gruft ---------- */
+const VK={t:9,dark:0,eyes:null,msg:0};
+function vkLights(on){scene.traverse(o=>{if(!o.isLight)return;if(on){if(o.userData.vk0===undefined)o.userData.vk0=o.intensity;o.intensity=o.userData.vk0*.12;}
+  else if(o.userData.vk0!==undefined){o.intensity=o.userData.vk0;delete o.userData.vk0;}});}
+function vkEnd(b){if(!VK.dark)return;VK.dark=0;vkLights(false);if(b)b.g.visible=true;if(VK.eyes){world.remove(VK.eyes);VK.eyes=null;}}
+ANIM.varkhulNacht=dt=>{const b=DG.on?DG.list.find(e=>e.kind==='lord'&&e.hp>0):null;
+  if(!b||DG.stage<4){if(VK.dark)vkEnd(b);VK.t=9;return;}if(state!=='play')return;VK.t-=dt;
+  if(!VK.dark&&VK.t<=0){VK.dark=5;VK.t=14;vkLights(true);b.g.visible=false;sfx('rumble');flash('#000',.7);
+    const g=new THREE.Group();for(const s of[-1,1]){const e=glow(0xff2a4a,1.4);e.position.set(s*.45,0,0);g.add(e);}world.add(g);VK.eyes=g;
+    if(!VK.msg){VK.msg=1;toast('Dunkelheit! Nur seine Augen leuchten. Ziel auf die Augen.');}}
+  if(VK.dark){if(hemi)hemi.intensity=.1;const p=b.g.position;if(VK.eyes){VK.eyes.position.set(p.x,p.y+(b.hitY||4)*1.15,p.z);VK.eyes.rotation.y=b.g.rotation.y;}
+    VK.dark-=dt;if(VK.dark<=0){VK.dark=.001;vkEnd(b);flash('#a040ff',.3);}}};
+
+/* ---------- 4) Ignara: Lava im Hort ---------- */
+const IL={st:'off',t:0,y:-.6,lava:null,mounds:null,hitT:0,msg:0,grp:null};
+const IL_C={z:-195},IL_M=[[-22,-172],[22,-172],[-24,-214],[24,-214],[0,-190]];
+function ilBuild(){if(IL.grp===FE.grp&&IL.lava)return;IL.grp=FE.grp;const g=FE.grp;
+  const lm=new THREE.MeshBasicMaterial({color:0xff5a10,transparent:true,opacity:.88});IL.lava=P(G.plane,lm,g,FE.x,IL.y,IL_C.z,80,80,1);IL.lava.rotation.x=-PI/2;IL.lava.visible=false;
+  const gl=glow(0xff7a20,30);gl.position.set(FE.x,2,IL_C.z);gl.visible=false;g.add(gl);IL.gl=gl;
+  const gold=M('ilGold',()=>lam({color:0xffc83d,emissive:0x5a3a00}));IL.mounds=IL_M.map(([dx,z])=>{const m=P(G.cone,gold,g,FE.x+dx,.55,z,4.6,1.1,4.6);
+    for(let k=0;k<6;k++)P(G.cyl,gold,g,FE.x+dx+R(-2.5,2.5),1.05,z+R(-2.5,2.5),.45,.12,.45);return{x:FE.x+dx,z};});}
+const ilOn=(x,z)=>IL.mounds&&IL.mounds.some(m=>Math.hypot(x-m.x,z-m.z)<4.3);
+{const _h=Hm;Hm=function(x,z){const h=_h(x,z);if(FE.on&&IL.mounds&&x>2300&&ilOn(x,z))return isFinite(h)?Math.max(h,1.1):1.1;return h;};}
+ANIM.ignaraLava=dt=>{const b=FE.on?FE.list.find(e=>e.kind==='dragon'&&e.hp>0):null;
+  if(FE.on&&FE.grp)ilBuild();
+  if(!b||b.hp>b.max*.6){if(IL.lava&&IL.st!=='off'){IL.st='off';IL.y=-.6;IL.lava.visible=false;if(IL.gl)IL.gl.visible=false;}return;}
+  if(state!=='play')return;IL.t-=dt;
+  if(IL.st==='off'&&IL.t<=0){IL.st='rise';IL.t=3;IL.lava.visible=true;IL.gl.visible=true;sfx('rumble');CB.shake=Math.max(CB.shake,.5);toast(IL.msg++?'Die Lava steigt wieder!':'Ignara lässt Lava aufsteigen! Rette dich auf die Goldhaufen!');}
+  else if(IL.st==='rise'){IL.y=-.6+.9*(1-Math.max(0,IL.t)/3);if(IL.t<=0){IL.st='full';IL.t=7;}}
+  else if(IL.st==='full'&&IL.t<=0){IL.st='fall';IL.t=3;}
+  else if(IL.st==='fall'){IL.y=.3-.9*(1-Math.max(0,IL.t)/3);if(IL.t<=0){IL.st='off';IL.t=6;IL.lava.visible=false;IL.gl.visible=false;}}
+  IL.lava.position.y=IL.y;IL.lava.material.opacity=.8+Math.sin(time*4)*.08;
+  if(IL.st==='full'||(IL.st==='rise'&&IL.y>.1)){IL.hitT-=dt;const pp=player.pos;
+    if(IL.hitT<=0&&pp.y<IL.y+.5&&!ilOn(pp.x,pp.z)&&Math.abs(pp.x-FE.x)<40&&pp.z<-150){IL.hitT=.8;hurt(Math.max(1,Math.ceil(player.maxHp*.07))/(1+player.lv*.035));burst(pp.clone().setY(pp.y+.5),0xff6a10);}
+    if(Math.random()<dt*8)burst(new THREE.Vector3(FE.x+R(-38,38),IL.y+.3,IL_C.z+R(-38,38)),0xffa040);}};
+
+/* ---------- 5) Laubriese: Dornenring und Ranken ab halber Lebensleiste ---------- */
+const LRG={g:null,t:4,on:0};
+function lrClear(){if(LRG.g){world.remove(LRG.g);LRG.g=null;}LRG.on=0;}
+ANIM.laubRing=dt=>{const b=enemies.find(e=>e.kind==='laub'&&e.hp>0);
+  if(!b||Math.hypot(player.pos.x-LBP.x,player.pos.z-LBP.z)>70){if(LRG.on)lrClear();return;}
+  if(!LRG.on&&b.hp<b.max*.5){LRG.on=1;LRG.t=3;const g=new THREE.Group();world.add(g);LRG.g=g;const th=M('lrThorn',()=>lam({color:0x2a5a1a,flatShading:true})),vn=M('lrVine',()=>lam({color:0x3a7a2a}));
+    for(let i=0;i<48;i++){const a=i/48*TAU,x=LBP.x+Math.sin(a)*24,z=LBP.z+Math.cos(a)*24,y=H(x,z);const h=R(3,5.5);P(G.cyl,vn,g,x,y+h/2,z,.5,h,.5);P(G.cone,th,g,x,y+h+.6,z,.5,1.3,.5);
+      if(i%2)P(G.cone,th,g,x+Math.sin(a+1.6)*.6,y+h*.6,z+Math.cos(a+1.6)*.6,.25,.9,.25).rotation.z=1.2;}
+    sfx('rumble');CB.shake=Math.max(CB.shake,.6);toast('Dornen schießen aus dem Boden! Der Laubriese lässt dich nicht mehr gehen.');}
+  if(!LRG.on||state!=='play')return;LRG.t-=dt;
+  if(LRG.t<=0){LRG.t=R(4,6);for(let k=0;k<3;k++){const x=k?LBP.x+R(-18,18):player.pos.x,z=k?LBP.z+R(-18,18):player.pos.z,y=H(x,z);if(typeof dyMark==='function')dyMark(x,y,z,3,1);
+    setTimeout(()=>{if(!LRG.on)return;burst(new THREE.Vector3(x,y+1.5,z),0x5aff6a);sfx('boom');if(Math.hypot(player.pos.x-x,player.pos.z-z)<3.2)hurt(Math.max(1,Math.ceil(player.maxHp*.1))/(1+player.lv*.035));},1000);}}};
+{const _c=constrain;constrain=function(p){_c(p);if(LRG.on&&p===player.pos){const dx=p.x-LBP.x,dz=p.z-LBP.z,d=Math.hypot(dx,dz);if(d>22.5&&d<32){p.x=LBP.x+dx/d*22.5;p.z=LBP.z+dz/d*22.5;}}};}
+
+/* ---------- 6) Zorgrimm: Feuerregen auf den Thronhof ab halber Lebensleiste ---------- */
+const ZF={t:2,msg:0};
+ANIM.zorFeuer=dt=>{const b=WORLD.zor;if(!b||b.hp<=0||activeBoss!==b||b.hp>b.max*.5||state!=='play')return;ZF.t-=dt;
+  if(!ZF.msg){ZF.msg=1;toast('Zorgrimm brüllt in den Himmel. Es regnet Feuer!');flash('#ff6a20',.35);}
+  if(ZF.t<=0){ZF.t=1.3;const x=player.pos.x+R(-4,4),z=player.pos.z+R(-4,4),y=H(x,z);if(typeof dyMark==='function')dyMark(x,y,z,3.2,1.1);
+    setTimeout(()=>{burst(new THREE.Vector3(x,y+1,z),0xff7a20);sfx('boom');if(Math.hypot(player.pos.x-x,player.pos.z-z)<3.4&&state==='play')hurt(Math.max(1,Math.ceil(player.maxHp*.08))/(1+player.lv*.035));},1100);}};
+
+/* ---------- 7) Glöckner: Die Riesenglocke betäubt ihn ---------- */
+const GBL={g:null,bell:null,cd:0,sw:0,i:null,boss:null,msg:0,m2:0};
+function gbClear(){if(GBL.g){world.remove(GBL.g);GBL.g=null;}if(GBL.i){inter=inter.filter(i=>i!==GBL.i);GBL.i=null;}GBL.boss=null;}
+function gbBuild(b){gbClear();GBL.boss=b;const h=b.home||{x:b.g.position.x,z:b.g.position.z},x=h.x+14,z=h.z,y=H(x,z),g=new THREE.Group();g.position.set(x,isFinite(y)?y:0,z);world.add(g);GBL.g=g;
+  const wd=M('gbWood',()=>lam({color:0x4a2a16}));for(const s of[-1,1])P(G.box,wd,g,s*3,4.5,0,.6,9,.6);P(G.box,wd,g,0,9,0,7,.6,.8);
+  const bell=new THREE.Group();bell.position.set(0,8.7,0);g.add(bell);P(G.cone,M('gbBronze',()=>lam({color:0xb8862a,emissive:0x2a1a00})),bell,0,-2.2,0,2.4,3.6,2.4);
+  const gl=glow(0xffd080,6);gl.position.y=-3;bell.add(gl);GBL.bell=bell;GBL.gl=gl;GBL.cd=0;props.push({x,z,r:1});
+  GBL.i={x,z:z+2.5,r:4,label:'Die Riesenglocke schlagen',fn:()=>{if(GBL.cd>0){toast(`Die Glocke schwingt noch nach (${Math.ceil(GBL.cd)} s)`);return;}const e=GBL.boss;if(!e||e.hp<=0)return;
+    GBL.cd=14;GBL.sw=1;sfx('boom');sfx('chime');CB.shake=Math.max(CB.shake,.8);flash('#ffd080',.4);e.stun=3.5;e.shield=false;burst(e.g.position.clone().setY(e.g.position.y+4),0xffd080);
+    toast(GBL.m2++?'BONG! Der Glöckner taumelt.':'BONG! Sein eigenes Läuten haut den Glöckner um. Jetzt zuschlagen!');}};inter.push(GBL.i);}
+ANIM.gloecknerGlocke=dt=>{const b=enemies.find(e=>e.kind==='agBoss'&&e.hp>0&&e.st!=='sleep');
+  if(!b||Math.hypot(player.pos.x-b.g.position.x,player.pos.z-b.g.position.z)>120){if(GBL.g)gbClear();return;}
+  if(GBL.boss!==b)gbBuild(b);if(GBL.i&&!inter.includes(GBL.i))inter.push(GBL.i);
+  GBL.cd=Math.max(0,GBL.cd-dt);GBL.sw=Math.max(0,GBL.sw-dt*.4);GBL.bell.rotation.z=Math.sin(time*7)*.5*GBL.sw;GBL.gl.visible=GBL.cd<=0;
+  if(!GBL.msg&&GBL.cd<=0&&state==='play'&&Math.hypot(player.pos.x-GBL.i.x,player.pos.z-GBL.i.z)<14){GBL.msg=1;toast('Eine Riesenglocke! Schlag sie (E), wenn der Glöckner nah ist.');}};

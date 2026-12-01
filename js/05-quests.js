@@ -226,8 +226,8 @@ $('accF').onsubmit=e=>{e.preventDefault();accDo('signIn');};$('accNew').onclick=
 addEventListener('pagehide',()=>{if(!ACC.u||!ACC.tok||Date.now()>ACC.exp)return;const raw=localStorage.getItem(SKEY);if(!raw)return;
   try{fetch(accUrl(ACC.tok),{method:'PUT',keepalive:true,body:JSON.stringify({ts:+localStorage.getItem('sf-ts')||Date.now(),data:raw,name:ACC.name})});}catch(e){}});
 /* Beim Start: gespeicherte Anmeldung wiederherstellen und den Online-Stand holen */
-setTimeout(()=>{let s=null;try{s=JSON.parse(localStorage.getItem('sf-acc')||'null');}catch(e){}if(s&&s.ref&&FB_KEY){ACC.ref=s.ref;ACC.u=s.u;ACC.name=s.name||'';accStatus('Anmelden …');
-  accToken().then(()=>accSync(false)).then(()=>accStatus()).catch(()=>accStatus(ACC.u?'Offline · wird online gespeichert, sobald wieder Verbindung besteht':''));}else accStatus();},0);
+addEventListener('load',()=>setTimeout(()=>{let s=null;try{s=JSON.parse(localStorage.getItem('sf-acc')||'null');}catch(e){}if(s&&s.ref&&FB_KEY){ACC.ref=s.ref;ACC.u=s.u;ACC.name=s.name||'';accStatus('Anmelden …');
+  accToken().then(()=>accSync(false)).then(()=>accStatus()).catch(()=>accStatus(ACC.u?'Offline · wird online gespeichert, sobald wieder Verbindung besteht':''));}else accStatus();},0));/* erst nach allen Skripten: FB_URL steht in 08-online */
 function loadSave(){try{const s=JSON.parse(localStorage.getItem(SKEY));return s&&s.F?s:null;}catch(e){return null;}}
 
 /* ---------- Sammelobjekte ---------- */
