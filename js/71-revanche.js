@@ -174,3 +174,14 @@ ANIM.echteRevanche=dt=>{if(!RV.on)return;const D=RVB[RV.on],B=BAB[RV.on];
   return{n:B.n,c:B.cs,d:(B.real?'Original-Kampf an seinem echten Ort · ':'Auf dem Sand der Arena · ')+(w?`${w}× gewonnen · Bestzeit ${t}s`:'Noch keine Revanche'),p:B.real?'Arenator':'Antreten',ok:()=>!baBusy(),
     buy:()=>setTimeout(()=>{$('shopP').hidden=true;state='play';baStart(id);},0)};}));};}
 {const _ba=buildAll;buildAll=function(...a){if(RV.on){RV.on=null;rvRestore();}return _ba(...a);};}
+/* ===== Kerberos: echte Revanche in der Unterwelt (v4.9) =====
+   Nach der Story liegt Kerberos als Deko auf seiner Insel. Für die Revanche wird er kurz ausgeblendet, ein neuer Kerberos erscheint, man landet auf der Insel.
+   Stirbt man, greift sonst der Unterwelt-Tod (Aufwachen in der Unterwelt). In der Revanche geht es stattdessen zurück nach Butterbühl. */
+RVB.kerberos={go(){if(typeof owGo!=='function')return false;const D=OWD.uw;F.olKe=0;if(OW.kdeco)OW.kdeco.visible=false;
+    if(OW.reg==='uw'&&!(OW.boss&&OW.boss.hp>0))owKerb();owGo('uw',[0,70],{ry:0});if(typeof owSync==='function')owSync();if(!(OW.boss&&OW.boss.hp>0))owKerb();RV.boss=OW.boss;RV.home=1;return !!RV.boss;},
+  live:()=>!RV.dead&&OW.reg==='uw'&&Math.hypot(player.pos.x-OWD.uw.cx,player.pos.z-OWD.uw.cz-42)<160,won:()=>!!(RV.boss&&RV.boss.hp<=0),
+  out:()=>{const b=RV.boss;if(b&&b.hp>0){owKill([b]);if(OW.boss===b)OW.boss=null;if(activeBoss===b){activeBoss=null;$('boss').hidden=true;}}if(OW.kdeco)OW.kdeco.visible=true;}};
+BAB.kerberos.real=1;
+{const _od=owDeath;owDeath=function(){if(RV.on==='kerberos'){RV.dead=1;state='cine';flash('#000',1);setTimeout(()=>{player.hp=player.maxHp;state='play';},900);return;}return _od.apply(this,arguments);};}
+{const _rf=rvFinish;rvFinish=function(won){const home=RV.home;RV.dead=0;RV.home=0;const r=_rf.apply(this,arguments);
+  if(home&&!won){const p=rvArenaPt();rvTo(p.x,p.z);player.rot=p.ry+PI;camYaw=p.ry;flash('#000',.6);}if(home&&typeof owSync==='function')owSync();return r;};}

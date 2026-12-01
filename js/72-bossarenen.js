@@ -151,3 +151,45 @@ ANIM.titanBruecke=dt=>{if(!TI.on||TI.dead||TI.ph<3){if(TB.on)tbOff();return;}if(
       const m=new THREE.Mesh(new THREE.CircleGeometry(3.2,40),new THREE.MeshBasicMaterial({color:0xff5a3a,transparent:true,opacity:.3,depthWrite:false,side:THREE.DoubleSide}));m.rotation.x=-PI/2;m.position.set(x,TB.L.y+.1,z);TI.grp.add(m);
       TB.sh={m,t:0,x,z};sfx('roar');if(!TB.shT){TB.shT=1;toast('Er will dich abschütteln! Raus aus dem roten Kreis!');}}}
   else TB.t=Math.min(TB.t,3);};
+
+/* ---------- 9) Nimmersatt: Der Außenring bricht weg (unter 30 % Leben) ----------
+   Erst ein roter Warnring, nach 3 s stürzen Trümmer in die Leere. Danach bleibt eine Insel mit 22 m Radius, über dem Rest liegt schwarze Leere. */
+const NB={st:0,t:0,g:null,cx:0,cz:-200,r:22,chunks:[]};
+function nbOff(){if(NB.g&&NB.g.parent)NB.g.parent.remove(NB.g);for(const c of NB.chunks)if(c.m.parent)c.m.parent.remove(c.m);Object.assign(NB,{st:0,g:null,chunks:[]});}
+ANIM.nimmBruch=dt=>{const b=SK.on?SK.list.find(e=>e.kind==='nimm'&&e.hp>0):null;if(!b){if(NB.st)nbOff();return;}NB.cx=SK.x;
+  if(!NB.st&&b.hp<b.max*.3&&state==='play'){NB.st=1;NB.t=3;const g=new THREE.Group();SK.grp.add(g);NB.g=g;
+    const w=new THREE.Mesh(new THREE.RingGeometry(NB.r,70,64),new THREE.MeshBasicMaterial({color:0xff3a3a,transparent:true,opacity:.25,side:THREE.DoubleSide,depthWrite:false}));w.rotation.x=-PI/2;w.position.set(NB.cx,.08,NB.cz);g.add(w);NB.warn=w;
+    sfx('rumble');CB.shake=Math.max(CB.shake,.8);toast('Die Plattform zerbricht! Rein in die Mitte!');}
+  if(NB.st===1){NB.t-=dt;NB.warn.material.opacity=.2+Math.abs(Math.sin(time*8))*.25;if(NB.t<=0){NB.st=2;NB.g.remove(NB.warn);
+      const v=new THREE.Mesh(new THREE.RingGeometry(NB.r,72,64),new THREE.MeshBasicMaterial({color:0x02010a,side:THREE.DoubleSide}));v.rotation.x=-PI/2;v.position.set(NB.cx,.1,NB.cz);NB.g.add(v);
+      const edge=new THREE.Mesh(new THREE.RingGeometry(NB.r-.3,NB.r+.3,64),new THREE.MeshBasicMaterial({color:0x9ad8ff,side:THREE.DoubleSide}));edge.rotation.x=-PI/2;edge.position.set(NB.cx,.12,NB.cz);NB.g.add(edge);
+      const rm=M('nbRock',()=>lam({color:0x3a3a5a,flatShading:true}));for(let i=0;i<46;i++){const a=R(0,TAU),r=R(NB.r+2,46),m=P(G.box,rm,SK.grp,NB.cx+Math.sin(a)*r,0,NB.cz+Math.cos(a)*r,R(1.5,4),R(.6,1.2),R(1.5,4));NB.chunks.push({m,v:R(4,10),rx:R(-2,2),rz:R(-2,2)});}
+      sfx('boom');CB.shake=Math.max(CB.shake,1.4);flash('#000',.5);
+      const pp=player.pos,d=Math.hypot(pp.x-NB.cx,pp.z-NB.cz);if(d>NB.r-1){hurt(Math.max(1,Math.ceil(player.maxHp*.15))/(1+player.lv*.035));pp.x=NB.cx+(pp.x-NB.cx)/d*(NB.r-3);pp.z=NB.cz+(pp.z-NB.cz)/d*(NB.r-3);toast('Du stürzt fast in die Leere!');}}}
+  for(let i=NB.chunks.length-1;i>=0;i--){const c=NB.chunks[i];c.v+=dt*14;c.m.position.y-=c.v*dt;c.m.rotation.x+=c.rx*dt;c.m.rotation.z+=c.rz*dt;if(c.m.position.y<-120){SK.grp.remove(c.m);NB.chunks.splice(i,1);}}};
+{const _c=constrain;constrain=function(p){_c(p);if(NB.st===2&&SK.on&&p===player.pos){const dx=p.x-NB.cx,dz=p.z-NB.cz,d=Math.hypot(dx,dz),m=NB.r-1;if(d>m&&d<80){p.x=NB.cx+dx/d*m;p.z=NB.cz+dz/d*m;}}};}
+
+/* ---------- 10) Wachberg: Flucht nach dem Sieg über das Auge (nur in der Geschichte, nicht in der Revanche) ----------
+   Der Berg bricht. 30 s, um zum Eingang zu rennen (der Ausgang beim Auge ist verschüttet), Felsen fallen. Zu langsam: der Berg spuckt dich aus (viel Schaden). */
+const AE={on:0,t:0,rt:0,done:null,hud:null};
+function aeHud(){let h=$('aeHud');if(!h){h=document.createElement('div');h.id='aeHud';h.style.cssText='position:fixed;top:64px;left:50%;transform:translateX(-50%);padding:6px 16px;border-radius:12px;background:rgba(30,10,0,.8);border:1px solid #ff9a3a;color:#ffd080;font-size:18px;z-index:30;pointer-events:none';document.body.appendChild(h);}
+  h.hidden=!AE.on;if(AE.on)h.textContent=`Der Berg stürzt ein! Raus hier: ${Math.ceil(AE.t)} s`;}
+ANIM.augeFlucht=dt=>{const b=AK.boss;
+  if(!AK.on){if(AE.on){AE.on=0;aeHud();}return;}
+  if(!AE.on&&b&&b.hp<=0&&AE.done!==b&&state==='play'&&!(typeof RV!=='undefined'&&RV.on)){AE.done=b;AE.on=1;AE.t=30;AE.rt=0;if(AK.exit2)inter=inter.filter(i=>i!==AK.exit2);
+    sfx('rumble');CB.shake=Math.max(CB.shake,1.2);flash('#5a3a1a',.5);toast('Der Ausgang beim Auge ist verschüttet! Lauf zurück zum Eingang!');}
+  if(!AE.on)return;aeHud();if(state!=='play')return;AE.t-=dt;AE.rt-=dt;CB.shake=Math.max(CB.shake,.25);
+  if(AE.rt<=0){AE.rt=.6;for(let k=0;k<2;k++){const x=player.pos.x+R(-4,4)+(k?R(-8,8):0),z=player.pos.z+R(-6,2);if(typeof dyMark==='function')dyMark(x,0,z,2.6,.9);
+      setTimeout(()=>{if(!AE.on)return;burst(new THREE.Vector3(x,1,z),0x8a6a4a);sfx('boom');if(Math.hypot(player.pos.x-x,player.pos.z-z)<2.8)hurt(Math.max(1,Math.ceil(player.maxHp*.08))/(1+player.lv*.035));},900);}}
+  if(AE.t<=0){AE.on=0;aeHud();hurt(Math.max(1,Math.ceil(player.maxHp*.35))/(1+player.lv*.035));flash('#000',1);toast('Der Berg spuckt dich aus. Autsch.');leaveAK(true);}};
+
+/* ---------- 11) Unding: Die Welt steht kopf ----------
+   Bei jedem Phasenwechsel und danach alle 30 s steht das Bild für 6 s auf dem Kopf. Steuerung bleibt gleich, nur die Sicht kippt. */
+const UF={on:0,t:0,ph:1,nx:30};
+function ufSet(on){UF.on=on?6:0;camera.up.set(0,on?-1:1,0);}
+ANIM.undingKopf=dt=>{const e=(typeof UD!=='undefined'&&IR.on==='riss')?UD.e:null;
+  if(!e||e.hp<=0){if(UF.on||camera.up.y<0)ufSet(false);UF.ph=1;UF.nx=30;return;}
+  const ph=e.hp>e.max*.66?1:e.hp>e.max*.33?2:3;if(state!=='play')return;
+  if(ph!==UF.ph){UF.ph=ph;ufSet(true);UF.nx=30;flash('#d88aff',.5);sfx('wake');toast('Das Unding kippt die Welt!');}
+  else if(ph===3&&!UF.on){UF.nx-=dt;if(UF.nx<=0){UF.nx=30;ufSet(true);flash('#d88aff',.4);sfx('wake');}}
+  if(UF.on){UF.on-=dt;if(UF.on<=0){ufSet(false);flash('#ffffff',.3);}}};
