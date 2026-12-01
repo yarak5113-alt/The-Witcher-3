@@ -117,3 +117,37 @@ ANIM.gloecknerGlocke=dt=>{const b=enemies.find(e=>e.kind==='agBoss'&&e.hp>0&&e.s
   if(GBL.boss!==b)gbBuild(b);if(GBL.i&&!inter.includes(GBL.i))inter.push(GBL.i);
   GBL.cd=Math.max(0,GBL.cd-dt);GBL.sw=Math.max(0,GBL.sw-dt*.4);GBL.bell.rotation.z=Math.sin(time*7)*.5*GBL.sw;GBL.gl.visible=GBL.cd<=0;
   if(!GBL.msg&&GBL.cd<=0&&state==='play'&&Math.hypot(player.pos.x-GBL.i.x,player.pos.z-GBL.i.z)<14){GBL.msg=1;toast('Eine Riesenglocke! Schlag sie (E), wenn der Glöckner nah ist.');}};
+
+/* ---------- 8) Titan, Phase 3: Orlos Runenbrücke zur Schulter ----------
+   In Phase 3 baut Orlo eine Brücke aus Runenplatten von der Wolkeninsel hinauf vor das Auge. Auf dem Vorsprung ist das Auge offen (kein Panzer).
+   Grauwacht schüttelt alle 5 s: Ein Warnkreis erscheint auf dem Vorsprung, wer drin steht, wird zurück auf die Insel geschleudert. */
+const TB={on:0,S:null,L:null,len:0,ux:0,uz:0,sh:null,t:4,msg:0};
+function tbOff(){if(TB.g&&TB.g.parent)TB.g.parent.remove(TB.g);if(TB.sh&&TB.sh.m.parent)TB.sh.m.parent.remove(TB.sh.m);Object.assign(TB,{on:0,g:null,sh:null});}
+/* Weg: vom Ostrand der Insel im Bogen außen herum nach Norden, dann gerade auf den Vorsprung vor dem Auge. Höhe steigt gleichmäßig mit der Strecke. */
+function tbBuild(){const eye=tiEyePos().clone(),L=new THREE.Vector3(eye.x,Math.max(8,eye.y-4),eye.z+10),r=TI.R+3,pts=[[TI.X+TI.R-1.5,TI.Z]];
+  for(let i=0;i<=10;i++){const th=PI/2+PI/2*i/10;pts.push([TI.X+Math.sin(th)*r,TI.Z+Math.cos(th)*r]);}pts.push([L.x,L.z+4.5]);
+  let tot=0;const segs=[];for(let i=0;i<pts.length-1;i++){const[a,b]=[pts[i],pts[i+1]],l=Math.hypot(b[0]-a[0],b[1]-a[1]);segs.push({a,b,l,d0:tot});tot+=l;}
+  for(const s of segs){s.y0=L.y*s.d0/tot;s.y1=L.y*(s.d0+s.l)/tot;}Object.assign(TB,{on:1,L,segs,t:4});
+  const g=new THREE.Group();TI.grp.add(g);TB.g=g;const pm=M('tbPlate',()=>new THREE.MeshBasicMaterial({color:0xffe080,transparent:true,opacity:.85})),rm=M('tbRail',()=>basic(0x9ad8ff));
+  let c=0;for(const s of segs){const n=Math.max(1,Math.ceil(s.l/1.6)),ux=(s.b[0]-s.a[0])/s.l,uz=(s.b[1]-s.a[1])/s.l;
+    for(let i=0;i<n;i++){const k=(i+.5)/n,x=s.a[0]+(s.b[0]-s.a[0])*k,z=s.a[1]+(s.b[1]-s.a[1])*k,y=s.y0+(s.y1-s.y0)*k;const p=P(G.box,pm,g,x,y-.15,z,4.2,.3,1.7);p.rotation.y=Math.atan2(ux,uz);p.userData.k=(s.d0+s.l*k)/tot;
+      if(c++%3===0)for(const sd of[-1,1]){const q=P(G.oct,rm,g,x+uz*sd*2.2,y+.5,z-ux*sd*2.2,.25,.5,.25);q.userData.k=p.userData.k;}}}
+  P(G.cyl,M('tbLedge',()=>lam({color:0x8a8090,flatShading:true})),g,L.x,L.y-1,L.z,5.2,2,5.2);P(G.cyl,pm,g,L.x,L.y+.02,L.z,5.4,.08,5.4);const gl=glow(0xffe080,10);gl.position.copy(L);g.add(gl);
+  sfx('chime');flash('#ffe080',.4);toast(TB.msg++?'Die Runenbrücke steht wieder!':'Orlo: Ich baue dir eine Runenbrücke! Sie führt außen um die Insel hinauf vor sein Auge. Dort ist er offen!');}
+function tbAt(x,z){if(!TB.on)return null;if(Math.hypot(x-TB.L.x,z-TB.L.z)<5)return{y:TB.L.y,ledge:1};let best=null;
+  for(const s of TB.segs){const dx=s.b[0]-s.a[0],dz=s.b[1]-s.a[1],t=((x-s.a[0])*dx+(z-s.a[1])*dz)/(s.l*s.l);if(t<-.05||t>1.05)continue;
+    const px=s.a[0]+dx*t,pz=s.a[1]+dz*t;if(Math.hypot(x-px,z-pz)<2.1){const y=s.y0+(s.y1-s.y0)*Math.max(0,Math.min(1,t));if(!best||y>best.y)best={y};}}return best;}
+{const _h=Hm;Hm=function(x,z){const h=_h(x,z);if(TB.on&&x>5000){const b=tbAt(x,z);if(b)return isFinite(h)?Math.max(h,b.y):b.y;}return h;};}
+{const _c=constrain;constrain=function(p){const ox=p.x,oz=p.z;_c(p);if(TB.on&&p===player.pos&&ox>5000&&tbAt(ox,oz)){p.x=ox;p.z=oz;}};}
+const tbOnLedge=()=>TB.on&&Math.hypot(player.pos.x-TB.L.x,player.pos.z-TB.L.z)<5&&player.pos.y>TB.L.y-1.5;
+{const _tt=tiTarget;tiTarget=function(e){_tt(e);if(tbOnLedge()&&!TI.dead){e.g.position.copy(tiEyePos());e.r=6;e.hitY=0;e.shield=false;}};}
+ANIM.titanBruecke=dt=>{if(!TI.on||TI.dead||TI.ph<3){if(TB.on)tbOff();return;}if(!TB.on)tbBuild();
+  for(const c of TB.g.children)if(c.userData.k!==undefined)c.position.y+=Math.sin(time*3+c.userData.k*12)*.004;
+  if(state!=='play')return;
+  if(TB.sh){const s=TB.sh;s.t+=dt;s.m.material.opacity=.3+Math.min(.5,s.t*.6);if(s.t>1){const hit=Math.hypot(player.pos.x-s.x,player.pos.z-s.z)<3.2&&player.pos.y>TB.L.y-1.5;
+      s.m.parent&&s.m.parent.remove(s.m);TB.sh=null;sfx('boom');CB.shake=Math.max(CB.shake,1);burst(new THREE.Vector3(s.x,TB.L.y+1,s.z),0xffa040);
+      if(hit){hurt(tiDmg(.12));player.pos.set(TI.X+R(-6,6),2,TI.Z);player.vy=6;player.check.set(player.pos.x,0,player.pos.z);flash('#ffa040',.4);toast('Grauwacht schüttelt dich ab!');}}}
+  else if(tbOnLedge()){TB.t-=dt;if(TB.t<=0){TB.t=5;const a=R(0,TAU),r=R(0,2),x=TB.L.x+Math.sin(a)*r,z=TB.L.z+Math.cos(a)*r;
+      const m=new THREE.Mesh(new THREE.CircleGeometry(3.2,40),new THREE.MeshBasicMaterial({color:0xff5a3a,transparent:true,opacity:.3,depthWrite:false,side:THREE.DoubleSide}));m.rotation.x=-PI/2;m.position.set(x,TB.L.y+.1,z);TI.grp.add(m);
+      TB.sh={m,t:0,x,z};sfx('roar');if(!TB.shT){TB.shT=1;toast('Er will dich abschütteln! Raus aus dem roten Kreis!');}}}
+  else TB.t=Math.min(TB.t,3);};
